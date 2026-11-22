@@ -1810,6 +1810,9 @@ button.acctag.ask{background:var(--ink);color:#F2D676;cursor:pointer;font:inheri
 .to-info img{width:96px;height:118px;object-fit:cover;border-radius:12px}.to-info b{font-size:.8rem;color:#c99a2e}.to-info p{margin:0 0 4px;font-size:.85rem;line-height:1.35}.to-info small{color:var(--muted);font-size:.75rem}
 .to-steps{margin:4px 0 0;padding-left:20px;display:grid;gap:4px;font-size:.9rem}
 .to-pr summary{cursor:pointer;color:var(--muted);font-size:.85rem}.to-pr textarea{width:100%;margin-top:6px;font:inherit;font-size:.85rem;border-radius:12px;padding:8px;border:1.5px solid var(--line);background:var(--chip);color:var(--ink)}
+.wc-tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;margin:10px 0 4px;border-radius:14px;background:var(--chip);border:1px solid var(--line)}
+.wc-tabs button{padding:9px 6px;border:0;border-radius:10px;background:transparent;color:var(--muted);font:inherit;font-weight:600;cursor:pointer}
+.wc-tabs button[aria-selected="true"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.12)}
 </style>
 
 
@@ -4520,17 +4523,20 @@ app.addEventListener('toggle',e=>{if(e.target.id==='lineDet')lineOpen=e.target.o
 
 
 /* ---------- first visit: ask nickname + phone ---------- */
-function openWelcome(edit){
+var wcMode='new';
+function openWelcome(edit,mode,phone){
+  const lg=!edit&&(mode||wcMode)==='login';wcMode=edit?'new':(mode||wcMode);
   dlg.innerHTML=`<div class="welcome">${edit?'':`<button class="stk-in" id="wcStaff" aria-label="สำหรับพนักงาน" title="สำหรับพนักงาน">${ic('lock',14)}</button>`}<div class="wc-ic">${ic('scissors',26)}</div>
     <h3>${edit?'แก้ชื่อ/เบอร์ของฉัน':'ยินดีต้อนรับสู่ '+esc(cfg.shopName||'ร้านของเรา')}</h3>
-    <p class="meta">${edit?'ใช้สำหรับจองคิวและดูแต้มสะสม':'ใส่ชื่อเล่นกับเบอร์โทรครั้งเดียว ใช้จองคิวและสะสมแต้มได้เลย'}</p>
-    <div class="form"><label>ชื่อเล่น<input id="wcName" autocomplete="nickname" maxlength="30" placeholder="เช่น ต้น" value="${esc(custMe?.name||'')}"></label>
-    <label>เบอร์โทร<input id="wcPhone" type="tel" inputmode="tel" autocomplete="tel" maxlength="12" placeholder="08x-xxx-xxxx" value="${esc(custMe?.phone||'')}"></label>
+    ${edit?'':`<div class="wc-tabs" role="tablist"><button type="button" role="tab" data-wcmode="new" aria-selected="${!lg}">สมัครใหม่</button><button type="button" role="tab" data-wcmode="login" aria-selected="${lg}">มีบัญชีแล้ว</button></div>`}
+    <p class="meta">${edit?'ใช้สำหรับจองคิวและดูแต้มสะสม':lg?'เคยสมัครแล้ว หรือร้านสมัครให้แล้ว ใส่แค่เบอร์โทรก็เข้าได้เลย':'ใส่ชื่อเล่นกับเบอร์โทรครั้งเดียว ใช้จองคิวและสะสมแต้มได้เลย'}</p>
+    <div class="form">${lg?'':`<label>ชื่อเล่น<input id="wcName" autocomplete="nickname" maxlength="30" placeholder="เช่น ต้น" value="${esc(custMe?.name||'')}"></label>`}
+    <label>เบอร์โทร<input id="wcPhone" type="tel" inputmode="tel" autocomplete="tel" maxlength="12" placeholder="08x-xxx-xxxx" value="${esc(phone!=null?phone:custMe?.phone||'')}"></label>
     <p class="err" id="wcErr" hidden></p>
-    <button class="primary" id="wcGo">${edit?'บันทึก':'เริ่มใช้งาน'}</button></div>
+    <button class="primary" id="wcGo">${edit?'บันทึก':lg?'เข้าสู่ระบบ':'เริ่มใช้งาน'}</button></div>
     ${edit?'<button data-close class="ghost" style="width:100%;margin-top:8px">ยกเลิก</button>':'<button class="linkbtn wc-help" data-contact>ไม่เข้าใจ? ติดต่อเจ้าหน้าที่</button>'}</div>`;
   dlg.classList.add('wide');dlg.dataset.id='';if(edit)delete dlg.dataset.welcome;else dlg.dataset.welcome='1';
-  if(!dlg.open)dlg.showModal();setTimeout(()=>document.getElementById('wcName')?.focus(),60);
+  if(!dlg.open)dlg.showModal();setTimeout(()=>(document.getElementById('wcName')||document.getElementById('wcPhone'))?.focus(),60);
 }
 const nickKey=n=>String(n||'').trim().toLowerCase().replace(/^(คุณ|พี่|น้อง|k\.|khun)\s*/,'').replace(/[\s.]+/g,'');
 function phoneOwner(p){ // nickname already registered to this phone (customer record or past bookings), '' if none
@@ -4538,12 +4544,28 @@ function phoneOwner(p){ // nickname already registered to this phone (customer r
   const b=bookings.filter(x=>phoneKey(x.phone||'')===k&&x.name).sort((a,c)=>(c.date||'').localeCompare(a.date||''))[0];
   return b?b.name:'';
 }
+async function wcLogin(){
+  const p=document.getElementById('wcPhone').value.trim(),e=document.getElementById('wcErr'),go=document.getElementById('wcGo');
+  if(phoneKey(p).length<9||phoneKey(p).length>10){e.textContent='ใส่เบอร์โทรให้ครบ';e.hidden=false;return}
+  if(go.disabled)return;go.disabled=true;let srv=null;
+  if(BACKEND()){try{srv=await api({a:'join',login:true,phone:p})}catch(_){srv=null}}
+  let n=srv&&srv.ok?srv.name:'';if(!n&&!(srv&&srv.error==='not_found'))n=phoneOwner(p);
+  try{if(n&&sync&&sync.on&&!lineStaffKey())await lineMine(p)}catch(_){}
+  go.disabled=false;
+  if(!n){e.innerHTML='ยังไม่พบเบอร์นี้ในระบบ <button class="linkbtn" data-wcnew>สมัครใหม่ด้วยเบอร์นี้</button>';e.hidden=false;return}
+  if(srv&&srv.ok&&srv.count!=null)memberStat={count:srv.count,today:srv.today||0};
+  const old=custMe;custMe=Object.assign({},old||{},{name:n,phone:p,joined:srv&&srv.ok?1:0});saveJSON('barber-me',custMe);upsertCustomer(n,p);
+  if(!sel.name||(old&&sel.name===old.name))sel.name=n; if(!sel.phone||(old&&sel.phone===old.phone))sel.phone=p;
+  if(old&&phoneKey(old.phone)!==phoneKey(p))myLookup=null;
+  delete dlg.dataset.welcome;dlg.close();renderCustomer();if(view==='mine')renderMine();toast('ยินดีต้อนรับกลับ คุณ'+n);if(view==='home')renderHome();
+}
 async function saveWelcome(){
+  if(!document.getElementById('wcName'))return wcLogin();
   const n=document.getElementById('wcName').value.trim(), p=document.getElementById('wcPhone').value.trim(), e=document.getElementById('wcErr'), go=document.getElementById('wcGo');
   const bad=!n?'ใส่ชื่อเล่นก่อนนะครับ':phoneKey(p).length<9||phoneKey(p).length>10?'ใส่เบอร์โทรให้ครบ':'';
   if(bad){e.textContent=bad;e.hidden=false;return}
   if(go.disabled)return; go.disabled=true;
-  const mine=custMe&&phoneKey(custMe.phone)===phoneKey(p), taken='เบอร์นี้มีคนลงทะเบียนไว้แล้ว<br>ถ้าเป็นเบอร์ของคุณ ใส่ชื่อเล่นเดียวกับที่เคยจองไว้ หรือติดต่อร้าน';
+  const mine=custMe&&phoneKey(custMe.phone)===phoneKey(p), taken='เบอร์นี้สมัครไว้แล้ว ถ้าเป็นเบอร์ของคุณ <button class="linkbtn" data-wclogin>เข้าสู่ระบบด้วยเบอร์นี้</button>';
   let srv=null;
   if(BACKEND()){try{srv=await api({a:'join',name:n,phone:p,oldPhone:mine?custMe.phone:''})}catch(_){srv=null}}
   try{if(sync&&sync.on&&!lineStaffKey())await lineMine(p)}catch(_){}
@@ -4563,6 +4585,9 @@ dlg.addEventListener('cancel',e=>{if(dlg.dataset.welcome)e.preventDefault()});
 dlg.addEventListener('close',()=>{delete dlg.dataset.welcome;if(needWelcome())setTimeout(()=>{if(needWelcome()&&!dlg.open)openWelcome(false)},250)});
 document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
   if(t.id==='wcGo')saveWelcome();
+  else if(t.dataset.wcmode){const ph=document.getElementById('wcPhone');openWelcome(false,t.dataset.wcmode,ph?ph.value:'')}
+  else if(t.hasAttribute('data-wclogin')){const ph=document.getElementById('wcPhone');openWelcome(false,'login',ph?ph.value:'');wcLogin()}
+  else if(t.hasAttribute('data-wcnew')){const ph=document.getElementById('wcPhone');openWelcome(false,'new',ph?ph.value:'')}
   else if(t.id==='wcStaff'){delete dlg.dataset.welcome;openLogin()}});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.target.id==='wcName'||e.target.id==='wcPhone')){e.preventDefault();if(e.target.id==='wcName')document.getElementById('wcPhone').focus();else saveWelcome()}});
 /* ---------- lock zoom: behave like a phone app ---------- */

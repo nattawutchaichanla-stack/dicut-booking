@@ -5537,9 +5537,10 @@ function nyAdminHTML(){const N=nyCfg(),y=nyYear()||(new Date().getFullYear()+1);
 document.addEventListener('change',e=>{if(!['nyOn','nyMsg','nyStaff'].includes(e.target.id)||!isOwner())return;const N=nyCfg();
   if(e.target.id==='nyStaff')N.staff=e.target.checked;else if(e.target.id==='nyOn')N.on=e.target.checked;else N.msg=e.target.value.trim().slice(0,240);saveCfg();renderCustomer();toast('บันทึกแล้ว')});
 /* ---------- shop holidays: whole shop closed on a date range (no barber works, booking closed) ---------- */
-function holDefault(){return [{id:'h2027ny',from:'2026-12-30',to:'2027-01-03',note:'หยุดเทศกาลปีใหม่'}]}
-function holidays(){try{var L=cfg.holidays;if(!Array.isArray(L)){L=holDefault();cfg.holidays=L}return L.filter(function(h){return h&&h.from&&h.to&&h.from<=h.to})}catch(_){return []}}
-function shopOff(k){try{var L=cfg&&cfg.holidays;if(!Array.isArray(L))L=holDefault();for(var i=0;i<L.length;i++){var h=L[i];if(h&&h.from&&h.to&&k>=h.from&&k<=h.to)return h}}catch(_){}return null}
+function holDefault(){return [{id:'h2027ny',from:'2026-12-30',to:'2027-01-02',note:'หยุดเทศกาลปีใหม่'}]}
+function holFix(L){for(var i=0;i<L.length;i++){var h=L[i];if(h&&h.id==='h2027ny'&&h.from==='2026-12-30'&&h.to==='2027-01-03')h.to='2027-01-02'}return L}
+function holidays(){try{var L=cfg.holidays;if(!Array.isArray(L)){L=holDefault();cfg.holidays=L}holFix(L);return L.filter(function(h){return h&&h.from&&h.to&&h.from<=h.to})}catch(_){return []}}
+function shopOff(k){try{var L=cfg&&cfg.holidays;if(!Array.isArray(L))L=holDefault();else holFix(L);for(var i=0;i<L.length;i++){var h=L[i];if(h&&h.from&&h.to&&k>=h.from&&k<=h.to)return h}}catch(_){}return null}
 function holNext(h){var d=fromKey(h.to);d.setDate(d.getDate()+1);return dkey(d)}
 function holD(k){return String(thaiDate(k)).replace(/^[^\s\d]+\s+(?=\d)/,'')}
 function holRange(h){return h.from===h.to?holD(h.from):holD(h.from)+' – '+holD(h.to)}

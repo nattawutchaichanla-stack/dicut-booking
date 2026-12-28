@@ -327,7 +327,8 @@ console.log('\nALL ' + pass + ' CHECKS PASSED');
 { // walk-in customer sends a slip to earn a point; barber confirms in LINE
   await post({ a: 'config', key: KEY, cfg: Object.assign({}, cfg, { notifyTo: 'personal', admins: [] }) });
   const before = sent.length;
-  let r = await post({ a: 'create', booking: { id: 'CL1', claim: true, date: '2020-01-01', start: 1, dur: 30, barberId: 'b1', serviceId: 'cut', services: ['cut'], name: 'หน้าร้าน', phone: '0877776666', status: 'done', pay: { status: 'paid', amount: 150, slip: 'data:image/png;base64,iVBORw0KGgo=' } } });
+  ok(!(await post({ a: 'create', booking: { id: 'CL0', claim: true, date: '2020-01-01', start: 1, dur: 30, barberId: 'b1', serviceId: 'cut', services: ['cut'], name: 'หน้าร้าน', phone: '0877776666', pay: { status: 'review', amount: 150, slip: 'data:image/png;base64,iVBORw0KGgo=' } } }).catch(e => ({ ok: false }))).ok, 'points claim without stars is refused');
+  let r = await post({ a: 'create', booking: { id: 'CL1', claim: true, date: '2020-01-01', start: 1, dur: 30, barberId: 'b1', serviceId: 'cut', services: ['cut'], name: 'หน้าร้าน', phone: '0877776666', status: 'done', pay: { status: 'paid', amount: 150, slip: 'data:image/png;base64,iVBORw0KGgo=' }, pendingReview: { stars: 4 } } });
   ok(r.ok && r.booking.status === 'claim' && r.booking.date === core.todayKey() && r.booking.pay.status === 'review', 'walk-in claim saved as waiting for barber (cannot self-mark done/paid)');
   const m = sent.slice(before).find(x => x.kind === 'push' && /ขอรับแต้ม/.test(x.messages[0].altText || ''));
   ok(m && m.messages[1] && m.messages[1].type === 'image', 'barber gets the claim card with the slip photo');

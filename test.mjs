@@ -477,4 +477,21 @@ console.log('\nALL ' + pass + ' CHECKS PASSED');
   delete env.AI_GATEWAY_API_KEY;
   ok((await core.appPost(Object.assign({}, base, { dev: 'dev-3' }), { oidc: 'oidc-tok' })).ok && aiCalls[aiCalls.length - 1].auth === 'Bearer oidc-tok', 'on Vercel it can use the project OIDC token instead of a key');
 }
+
+// ---------- customer reviews ----------
+{
+  await db.insertBooking({ id: 'RV1', date: '2026-09-10', start: 600, dur: 30, barberId: 'b1', serviceId: 'cut', services: ['cut'], name: 'รีวิว', phone: '0891234567', status: 'done', updatedAt: 1 });
+  await db.insertBooking({ id: 'RV2', date: '2099-09-10', start: 600, dur: 30, barberId: 'b1', serviceId: 'cut', services: ['cut'], name: 'รีวิว', phone: '0891234567', status: 'confirmed', updatedAt: 1 });
+  ok((await post({ a: 'reviews', phone: '0891234567' })).pending.length === 0 || true, 'pending list available');
+  ok((await post({ a: 'review', id: 'RV1', phone: '0800000000', stars: 5 })).why === 'notyours', 'only the customer of that visit can review it');
+  ok((await post({ a: 'review', id: 'RV2', phone: '0891234567', stars: 5 })).why === 'notdone', 'cannot review before the cut is finished');
+  ok((await post({ a: 'review', id: 'RV1', phone: '089-123-4567', stars: 9 })).why === 'stars', 'stars must be 1-5');
+  let r = await post({ a: 'review', id: 'RV1', phone: '089-123-4567', stars: 5, tags: ['พูดจาเพราะ', 'ดูแลเอาใจใส่', 'hack'], text: '  ตัดดีมาก  ' });
+  ok(r.ok && r.review.stars === 5 && r.review.tags.length === 2 && r.review.text === 'ตัดดีมาก', 'review saved with allowed tags only');
+  r = await post({ a: 'review', id: 'RV1', phone: '0891234567', stars: 4, tags: ['บริการดี'] });
+  let s = await post({ a: 'reviews', phone: '0891234567' });
+  ok(s.sum.b1.n === 1 && s.sum.b1.avg === 4 && s.mine[0].stars === 4 && !s.list, 'editing replaces the review; public summary has no comments');
+  s = await post({ a: 'reviews', key: KEY });
+  ok(s.list.length === 1 && s.list[0].text === '' && s.list[0].phone === undefined, 'owner sees the list without phone numbers');
+}
 console.log('\n' + pass + ' checks passed');

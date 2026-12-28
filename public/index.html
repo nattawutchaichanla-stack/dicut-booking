@@ -1975,6 +1975,25 @@ img{-webkit-touch-callout:none;-webkit-user-drag:none;user-drag:none}
 .ny-splash.mh .mh-img{-webkit-mask-image:linear-gradient(180deg,#000 64%,transparent 93%);mask-image:linear-gradient(180deg,#000 64%,transparent 93%)}
 .ny-splash.mh .nys-bar{background:rgba(255,255,255,.15)}.ny-splash.mh .nys-bar b{background:#ffd23f}
 @media (prefers-reduced-motion:reduce){.mh-pole b,.mh-circle,.mh-img,.mh-left,.mh-right,.mh-foot{animation:none!important}}
+.rvst{display:inline-flex;gap:1px;color:#d9d3c8;font-size:1rem;line-height:1}.rvst i{font-style:normal}.rvst i.on{color:#f5b301}.rvst.sm{font-size:.85rem}
+.rvbadge{display:inline-block;margin-top:2px;font-size:.78rem;font-weight:600;color:#b7791f}.rvbadge small{color:var(--muted);font-weight:400}
+.rvrow{display:inline-flex;align-items:center;gap:6px;margin-top:4px;padding:3px 10px;border-radius:999px;border:1px dashed #e0a800;background:transparent;color:#b7791f;font:inherit;font-size:.78rem;cursor:pointer}
+.rvrow.done{border-style:solid;border-color:var(--line);color:var(--muted)}
+.rvask{display:flex;gap:12px;align-items:center;background:linear-gradient(135deg,rgba(255,210,63,.22),rgba(255,210,63,.06));border:1px solid rgba(224,168,0,.4)}
+.rvask b{display:block}.rvask small{color:var(--muted)}
+.rvquick{display:flex;gap:4px;margin-top:6px}.rvquick button{border:0;background:none;font-size:1.9rem;line-height:1;color:#d9d3c8;cursor:pointer;padding:0 2px;transition:transform .15s,color .15s}
+.rvquick:hover button{color:#f5b301}.rvquick button:hover~button{color:#d9d3c8}.rvquick button:active{transform:scale(1.25)}
+.rvhead{display:flex;gap:12px;align-items:center;margin-bottom:6px}.rvhead h3{margin:0}
+.rvbig{display:flex;justify-content:center;gap:6px;margin-top:8px}.rvbig button{border:0;background:none;font-size:2.7rem;line-height:1;color:#d9d3c8;cursor:pointer;padding:2px;transition:transform .18s cubic-bezier(.2,1.6,.4,1),color .15s}
+.rvbig button.on{color:#f5b301;transform:scale(1.08)}.rvbig button:active{transform:scale(1.3)}
+.rvlab{text-align:center;margin:4px 0 0;font-weight:600;color:#b7791f;min-height:1.4em}
+.rvtags{display:flex;flex-wrap:wrap;gap:6px}.rvtag{padding:8px 14px;border-radius:999px;border:1.5px solid var(--line);background:var(--chip);color:var(--ink);font:inherit;font-size:.88rem;cursor:pointer}
+.rvtag[aria-pressed="true"]{background:#1f5fe0;border-color:#1f5fe0;color:#fff}
+.rvtxt{display:block;margin-top:12px}.rvtxt textarea{width:100%;margin-top:4px}
+.rvb{padding:10px 0;border-bottom:1px solid var(--line)}.rvbh{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.rvbh small{color:var(--muted)}.rvavg{font-weight:700}
+.rvtops{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.rvtops span{font-size:.78rem;padding:3px 10px;border-radius:999px;background:var(--chip);border:1px solid var(--line)}
+.rvlist{list-style:none;margin:0;padding:0;display:grid;gap:10px}.rvlist li{padding:10px 12px;border-radius:14px;background:var(--chip);border:1px solid var(--line)}
+.rvlist li div{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.rvlist small{color:var(--muted)}.rvlist p{margin:4px 0 0;font-size:.9rem}.rvlist .rvtl{color:#1f5fe0;font-size:.8rem}
 </style>
 
 
@@ -2982,7 +3001,7 @@ function stepBarber(){
     const sl=daySlots(bid,sel.date,d);return sl.length?`<em>${ic('clock',14)}ว่าง ${fmt(sl[0])}</em>`:`<em class="no">${dl}คิวเต็ม</em>`};
   let h=`<h3 class="wt">เลือกช่าง</h3><p class="hint">เวลาว่างที่เห็นคือของ${dl} เปลี่ยนวันได้ในขั้นถัดไป</p><div class="bgrid" data-ind="book-barber" data-ind-soft>`;
   h+=cfg.barbers.map(b=>{const sk=String(b.skills||'').split(',').map(x=>x.trim()).filter(Boolean)[0]||'ช่างตัดผม';
-    return `<div class="bcardx" data-ind-item><button data-barber="${b.id}" aria-pressed="${sel.barber===b.id}">${avatar(b.name,b.photo,'xlx')}<b>${esc(b.name)}</b><small>${esc(sk)}${b.years?' · '+esc(b.years)+' ปี':''}</small>${info(b.id)}<span class="tick" aria-hidden="true">${ic('check',14)}</span></button><button class="pinfo-btn" data-bprof="${b.id}" aria-label="โปรไฟล์${esc(b.name)}">${ic('user',16)}</button></div>`}).join('');
+    return `<div class="bcardx" data-ind-item><button data-barber="${b.id}" aria-pressed="${sel.barber===b.id}">${avatar(b.name,b.photo,'xlx')}<b>${esc(b.name)}</b><small>${esc(sk)}${b.years?' · '+esc(b.years)+' ปี':''}</small>${rvBadge(b.id)}${info(b.id)}<span class="tick" aria-hidden="true">${ic('check',14)}</span></button><button class="pinfo-btn" data-bprof="${b.id}" aria-label="โปรไฟล์${esc(b.name)}">${ic('user',16)}</button></div>`}).join('');
   // "any barber" goes last so customers see the real barbers first
   h+=`<div class="bcardx bc-any ${cfg.barbers.length%2?'':'wide'}" data-ind-item><button data-barber="any" aria-pressed="${sel.barber==='any'}">${anyAv('xlx',30)}<b>ช่างคนไหนก็ได้</b><small>ร้านจัดคนที่ว่างเร็วสุด</small>${info('any')}<span class="tick" aria-hidden="true">${ic('check',14)}</span></button></div>`;
   return h+`</div>`;
@@ -3240,7 +3259,7 @@ function loyAdminHTML(){
 function renderPromos(){
   if(!isOwner()){secPromos.innerHTML='';return}
   const used=id=>bookings.filter(b=>b.promoId===id&&b.status!=='cancelled');
-  let h=payAdminHTML()+loyAdminHTML()+refAdminHTML()+pkgAdminHTML()+holAdminHTML()+nyAdminHTML()+tryonAdminHTML()+noticeAdminHTML()+`<h2 class="sech">โปรโมชั่นอื่น</h2><section class="step"><p class="hint" style="margin-bottom:10px">แบนเนอร์เรียงตามลำดับนี้ ใช้ลูกศรเพื่อสลับลำดับ</p><div class="plist">`;
+  let h=payAdminHTML()+loyAdminHTML()+refAdminHTML()+pkgAdminHTML()+rvAdminHTML()+holAdminHTML()+nyAdminHTML()+tryonAdminHTML()+noticeAdminHTML()+`<h2 class="sech">โปรโมชั่นอื่น</h2><section class="step"><p class="hint" style="margin-bottom:10px">แบนเนอร์เรียงตามลำดับนี้ ใช้ลูกศรเพื่อสลับลำดับ</p><div class="plist">`;
   h+=cfg.promos.map(p=>{const u=used(p.id),tot=u.reduce((a,b)=>a+(b.discount||0),0);
     return `<div class="prow ${p.active?'':'off'}">${p.img?`<span class="pthumb" style="background-image:url('${p.img}')"></span>`:''}<div class="pinfo"><span class="pval">${promoLabel(p)}</span><b>${esc(p.title)}</b><small>${esc(promoCond(p))} · ${+p.limit>0?'จำกัด '+(+p.limit)+' สิทธิ์':'ไม่จำกัดสิทธิ์'}</small><small>ใช้แล้ว ${u.length} คิว · ลดไปรวม ${tot.toLocaleString()} ฿</small></div>
       <div class="pact"><button class="icon-btn" data-pmove="${p.id}|-1" aria-label="เลื่อนขึ้น" ${cfg.promos.indexOf(p)===0?'disabled':''}>↑</button><button class="icon-btn" data-pmove="${p.id}|1" aria-label="เลื่อนลง" ${cfg.promos.indexOf(p)===cfg.promos.length-1?'disabled':''}>↓</button><button class="ghost" data-ptoggle="${p.id}">${p.active?'ปิดโปร':'เปิดโปร'}</button><button class="ghost" data-pedit="${p.id}">แก้ไข</button></div></div>`}).join('')||'<p class="hint">ยังไม่มีโปรโมชั่น</p>';
@@ -4015,7 +4034,7 @@ function renderMyOut(){expireHolds();
     pill:saved?`ลดไป ${baht(saved)} ฿`:'ดูโปรล่าสุด',add:'data-view="book"',addLabel:'ดูโปร'}));
   h+=`<div class="ccgrid">${cards.join('')}</div>`;
   {const cr=creditOf(phone);if(cr>0)h+=`<div class="paynote" style="margin-top:12px">${ic('ticket',16)}<span>คุณมีเครดิต <b>${baht(cr)} ฿</b> จากคิวที่โอนไว้ แจ้งช่างตอนจ่ายเงินครั้งถัดไป</span></div>`}
-  h=memberCardHTML(name,phone,past.length,first)+h;
+  h=memberCardHTML(name,phone,past.length,first)+rvPendingHTML(past)+h;
   h+=nextCutHTML(past);
   h+=spendChartHTML(past);
   h+=favServicesHTML(past);
@@ -4025,7 +4044,7 @@ function renderMyOut(){expireHolds();
     <div class="hsum"><div><b>${past.length}</b><small>ครั้งที่ตัด</small></div><div><b>${baht(spent)} ฿</b><small>ยอดรวม</small></div><div><b class="ok">${baht(saved)} ฿</b><small>ประหยัดจากโปร ${promoN} ครั้ง</small></div></div>
     <ul class="hrows">${past.map(b=>{const off=(b.discount||0)+(b.prepayOff||0);
       return `<li><span class="hd"><b>${fromKey(b.date).getDate()}</b><small>${thaiDate(b.date).split(' ').slice(2).join(' ')} ${yr(b.date)}</small></span>
-        <span class="hmeta"><b>${esc(bName(b))}</b><small>${esc(barber(b.barberId).name)} · ${fmt(b.start)}${b.loyaltyRedeem?' · ตัดฟรีจากแต้ม':''}</small>${b.promoTitle&&!b.loyaltyRedeem?`<em class="ptag">${esc(b.promoTitle)} -${baht(b.discount)} ฿</em>`:''}${b.prepayOff?`<em class="ptag">จองล่วงหน้า -${baht(b.prepayOff)} ฿</em>`:''}</span>
+        <span class="hmeta"><b>${esc(bName(b))}</b><small>${esc(barber(b.barberId).name)} · ${fmt(b.start)}${b.loyaltyRedeem?' · ตัดฟรีจากแต้ม':''}</small>${b.promoTitle&&!b.loyaltyRedeem?`<em class="ptag">${esc(b.promoTitle)} -${baht(b.discount)} ฿</em>`:''}${b.prepayOff?`<em class="ptag">จองล่วงหน้า -${baht(b.prepayOff)} ฿</em>`:''}${rvRowHTML(b)}</span>
         <span class="hp">${off?`<s>${baht(bFull(b))}</s>`:''}<b>${baht(bPrice(b))} ฿</b></span></li>`}).join('')}</ul>`
     :'<p class="hint">ยังไม่มีประวัติการตัด</p>'}</section>`}
   o.innerHTML=pushCardHTML(phone||k)+`<div id="myPk"></div><div id="myV"></div>`+h;myVLoad(phone||k);myPkLoad(phone||k);
@@ -5638,6 +5657,66 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-holadd],[d
 document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches&&e.target.matches('[data-holopen]')){e.preventDefault();openHol()}});
 document.addEventListener('contextmenu',e=>{if(e.target&&e.target.tagName==='IMG')e.preventDefault()});
 document.addEventListener('dragstart',e=>{if(e.target&&e.target.tagName==='IMG')e.preventDefault()});
+/* ---------- reviews: customer rates the barber 1-5 stars after the cut ---------- */
+var RV=null;
+var RV_LABEL=['','ต้องปรับปรุง','พอใช้','ดี','ดีมาก','ประทับใจมาก'];
+var RV_TAGS_DEF=['บริการดี','พูดจาเพราะ','ดูแลเอาใจใส่','ตัดตรงใจ','ตรงเวลา','ร้านสะอาด','ให้คำแนะนำดี'];
+function rvTags(){return (RV&&RV.tags)||RV_TAGS_DEF}
+function rvSumOf(id){try{return RV&&RV.sum&&RV.sum[id]||null}catch(_){return null}}
+function rvMineOf(id){try{return RV&&RV.mine&&RV.mine[id]||null}catch(_){return null}}
+function rvStars(n,cls){var h='';for(var i=1;i<=5;i++)h+=`<i class="${i<=Math.round(n)?'on':''}">★</i>`;return `<span class="rvst ${cls||''}" aria-label="${n} ดาว">${h}</span>`}
+function rvBadge(id){var s=rvSumOf(id);return s&&s.n?`<span class="rvbadge">★ ${s.avg.toFixed(1)} <small>(${s.n})</small></span>`:''}
+function rvRecent(b){var d=fromKey(b.date),t=fromKey(today());return (t-d)/864e5<=30}
+function rvRowHTML(b){if(!backendOn())return '';var m=rvMineOf(b.id);if(m)return `<button class="rvrow done" data-rv="${esc(b.id)}" type="button">${rvStars(m.stars,'sm')}<small>แก้ไข</small></button>`;
+  return rvRecent(b)?`<button class="rvrow" data-rv="${esc(b.id)}" type="button">☆ ให้คะแนนช่าง</button>`:''}
+function rvPending(past){if(!RV)return [];var L=(past||[]).filter(b=>!rvMineOf(b.id)&&rvRecent(b));(RV.pend||[]).forEach(p=>{if(!L.some(x=>x.id===p.id)&&!rvMineOf(p.id))L.push(p)});return L.sort((a,b)=>b.date.localeCompare(a.date)||b.start-a.start)}
+function rvPendingHTML(past){var L=rvPending(past);if(!L.length)return '';var b=L[0],br=barber(b.barberId);
+  return `<section class="step rvask">${avatar(br.name,br.photo,'lg')}<div><b>ตัดกับ${esc(rvBn(br.name))}เป็นยังไงบ้าง?</b><small>${thaiDate(b.date)} · ${esc(bName(b))}</small>
+    <div class="rvquick">${[1,2,3,4,5].map(n=>`<button type="button" data-rv="${esc(b.id)}" data-rvn="${n}" aria-label="${n} ดาว">★</button>`).join('')}</div></div></section>`}
+var rvD=null;
+function rvBn(n){n=String(n||'');return /^ช่าง/.test(n)?n:'ช่าง'+n}
+function rvBk(id){return (RV&&RV.pend||[]).find(x=>x.id===id)||bookings.find(x=>x.id===id)}
+function openReview(id,n,auto){var b=rvBk(id);if(!b)return;var m=rvMineOf(id)||{};
+  rvD={id:id,stars:n||m.stars||0,tags:(m.tags||[]).slice(),text:m.text||'',auto:!!auto};renderReview()}
+function renderReview(){var d=rvD,b=rvBk(d.id);if(!b)return;var br=barber(b.barberId);
+  showSheet(`<div class="rvhead">${avatar(br.name,br.photo,'xl')}<div><h3>ให้คะแนน${esc(rvBn(br.name))}</h3><p class="psub">${thaiDate(b.date)} · ${esc(bName(b))}</p></div></div>
+    <div class="rvbig" role="radiogroup" aria-label="ความพึงพอใจ">${[1,2,3,4,5].map(n=>`<button type="button" role="radio" aria-checked="${n===d.stars}" class="${n<=d.stars?'on':''}" data-rvset="${n}" aria-label="${n} ดาว">★</button>`).join('')}</div>
+    <p class="rvlab">${d.stars?RV_LABEL[d.stars]:'แตะดาวเพื่อให้คะแนน'}</p>
+    <p class="psub" style="margin:10px 0 6px">ประทับใจเรื่องไหนบ้าง (เลือกได้หลายข้อ)</p>
+    <div class="rvtags">${rvTags().map(t=>`<button type="button" class="rvtag" aria-pressed="${d.tags.includes(t)}" data-rvtag="${esc(t)}">${esc(t)}</button>`).join('')}</div>
+    <label class="rvtxt">ความคิดเห็นเพิ่มเติม (ไม่บังคับ)<textarea id="rvText" rows="3" maxlength="300" placeholder="เช่น ตัดตรงใจมาก ช่างใจดี แนะนำทรงให้ด้วย">${esc(d.text)}</textarea></label>
+    <p class="err" id="rvErr" hidden></p>
+    <div class="actions"><button class="okb" id="rvSend" style="grid-column:1/-1" ${d.stars?'':'disabled'}>ส่งคะแนน</button><button data-rvlater style="grid-column:1/-1">${d.auto?'ไว้ทีหลัง':'ปิด'}</button></div>`)}
+document.addEventListener('click',async e=>{const t=e.target.closest('[data-rv],[data-rvset],[data-rvtag],#rvSend,[data-rvlater]');if(!t)return;
+  if(t.dataset.rv){e.preventDefault();openReview(t.dataset.rv,+t.dataset.rvn||0);return}
+  if(!rvD)return;const ta=document.getElementById('rvText');if(ta)rvD.text=ta.value;
+  if(t.dataset.rvset){rvD.stars=+t.dataset.rvset;renderReview();return}
+  if(t.dataset.rvtag){const g=t.dataset.rvtag,i=rvD.tags.indexOf(g);if(i>=0)rvD.tags.splice(i,1);else rvD.tags.push(g);t.setAttribute('aria-pressed',i<0);return}
+  if(t.hasAttribute('data-rvlater')){if(rvD.auto)rvSkip(rvD.id);rvD=null;if(dlg.open)dlg.close();return}
+  if(t.id==='rvSend'){const b=rvBk(rvD.id);if(!b||!rvD.stars)return;t.disabled=true;let r;const ph=(b.phone&&phoneKey(b.phone).length>=9)?b.phone:(custMe&&custMe.phone)||'';
+    try{r=await api({a:'review',id:rvD.id,phone:ph,stars:rvD.stars,tags:rvD.tags,text:rvD.text})}catch(_){r={ok:false,why:'net'}}
+    if(r&&r.ok){RV=RV||{sum:{},mine:{}};RV.mine=RV.mine||{};RV.mine[rvD.id]=r.review;rvD=null;if(dlg.open)dlg.close();RV.pend=(RV.pend||[]).filter(x=>x.id!==b.id);toast('ขอบคุณสำหรับคะแนน ⭐');rvLoad(ph);if(view==='mine')renderMyOut()}
+    else{const er=document.getElementById('rvErr');if(er){er.textContent={notdone:'ให้คะแนนได้หลังตัดเสร็จ',notyours:'คิวนี้ไม่ใช่เบอร์ของคุณ',locked:'คะแนนนี้แก้ไขไม่ได้แล้ว (เกิน 7 วัน)'}[r&&r.why]||'ส่งไม่สำเร็จ ลองใหม่อีกครั้ง';er.hidden=false}t.disabled=false}}});
+function rvSkip(id){try{var L=JSON.parse(localStorage.getItem('barber-rvskip')||'[]');if(!L.includes(id))L.push(id);localStorage.setItem('barber-rvskip',JSON.stringify(L.slice(-50)))}catch(_){}}
+function rvSkipped(id){try{return JSON.parse(localStorage.getItem('barber-rvskip')||'[]').includes(id)}catch(_){return false}}
+function rvLoad(phone){if(!backendOn())return Promise.resolve();return api({a:'reviews',phone:phone||(custMe&&custMe.phone)||''}).then(r=>{if(!r||!r.ok)return;
+  var mine={};(r.mine||[]).forEach(x=>mine[x.id]=x);RV={sum:r.sum||{},tags:r.tags,mine:mine,pend:r.pending||[]};
+  try{if(view==='mine')renderMyOut();if(view==='book')renderCustomer()}catch(_){}}).catch(()=>{})}
+function rvAutoAsk(tries){tries=tries||0;if(!custMe||user||!RV)return;
+  if(document.querySelector('.ny-splash')||dlg.open){if(tries<40)setTimeout(()=>rvAutoAsk(tries+1),1500);return}
+  var t=today(),L=(RV.pend||[]).filter(b=>(fromKey(t)-fromKey(b.date))/864e5<=3&&!rvMineOf(b.id)&&!rvSkipped(b.id));
+  if(L.length)openReview(L[0].id,0,true)}
+setTimeout(()=>{rvLoad().then(()=>setTimeout(()=>rvAutoAsk(0),2500))},1200);
+// owner: satisfaction overview
+function rvAdminHTML(){setTimeout(rvAdminLoad,0);return `<h2 class="sech">คะแนนความพึงพอใจ</h2><section class="step"><div id="rvAdm"><p class="hint">กำลังโหลด…</p></div></section>`}
+function rvAdminLoad(){const el=document.getElementById('rvAdm');if(!el||!backendOn()||!isOwner())return;
+  api({a:'reviews',key:L().key}).then(r=>{const el2=document.getElementById('rvAdm');if(!el2||!r||!r.ok)return;const list=r.list||[];
+    if(!list.length){el2.innerHTML='<p class="hint">ยังไม่มีคะแนน ลูกค้าจะได้รับคำขอให้คะแนนหลังตัดเสร็จ</p>';return}
+    el2.innerHTML=cfg.barbers.map(b=>{const s=(r.sum||{})[b.id];if(!s)return `<div class="rvb"><div class="rvbh">${avatar(b.name,b.photo,'sm')}<b>${esc(b.name)}</b><small>ยังไม่มีคะแนน</small></div></div>`;
+      const top=Object.entries(s.tags).sort((a,b2)=>b2[1]-a[1]).slice(0,4);
+      return `<div class="rvb"><div class="rvbh">${avatar(b.name,b.photo,'sm')}<b>${esc(b.name)}</b>${rvStars(s.avg,'sm')}<span class="rvavg">${s.avg.toFixed(1)}</span><small>${s.n} รีวิว</small></div>${top.length?`<div class="rvtops">${top.map(([t,n])=>`<span>${esc(t)} <b>${n}</b></span>`).join('')}</div>`:''}</div>`}).join('')
+      +`<p class="psub" style="margin:14px 0 6px">ความคิดเห็นล่าสุด</p><ul class="rvlist">${list.slice(0,30).map(x=>`<li><div>${rvStars(x.stars,'sm')}<small>${esc(barber(x.barberId).name)} · ${thaiDate(x.date)} · ${esc(x.name||'ลูกค้า')}</small></div>${x.tags.length?`<p class="rvtl">${x.tags.map(esc).join(' · ')}</p>`:''}${x.text?`<p>“${esc(x.text)}”</p>`:''}</li>`).join('')}</ul>`;
+  }).catch(()=>{const el2=document.getElementById('rvAdm');if(el2)el2.innerHTML='<p class="hint">โหลดคะแนนไม่สำเร็จ</p>'})}
 window.__appReady=1;
 </script>
 </body>

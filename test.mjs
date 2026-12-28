@@ -494,4 +494,20 @@ console.log('\nALL ' + pass + ' CHECKS PASSED');
   s = await post({ a: 'reviews', key: KEY });
   ok(s.list.length === 1 && s.list[0].text === '' && s.list[0].phone === undefined, 'owner sees the list without phone numbers');
 }
+
+// ---------- free cut only after 10 paid cuts ----------
+{
+  await post({ a: 'appcfg', key: KEY, cfg: Object.assign({}, (await db.getKv('cfg')) || {}, { loyalty: { active: true, need: 10, services: ['cut'] } }) }).catch(() => {});
+  await db.setKv('cfg', Object.assign({}, (await db.getKv('cfg')) || {}, { loyalty: { active: true, need: 10, services: ['cut'] } }));
+  const ph = '0866660000';
+  for (let k = 0; k < 9; k++) await db.insertBooking({ id: 'F10_' + k, date: '2026-08-' + String(k + 1).padStart(2, '0'), start: 600, dur: 30, barberId: 'b2', serviceId: 'cut', services: ['cut'], name: 'ฟรี', phone: ph, status: 'done', updatedAt: 1 });
+  const mk = id => ({ id, date: '2099-01-0' + id.slice(-1), start: 600, dur: 30, barberId: 'b2', serviceId: 'cut', services: ['cut'], name: 'ฟรี', phone: ph, loyaltyRedeem: true, discount: 150, promoTitle: 'ตัด 10 ฟรี 1' });
+  let r = await post({ a: 'create', booking: mk('FREEA1') }).catch(e => ({ ok: false, error: e.message }));
+  ok(!r.ok, 'after 9 paid cuts the 10th is not free');
+  await db.insertBooking({ id: 'F10_9', date: '2026-08-20', start: 600, dur: 30, barberId: 'b2', serviceId: 'cut', services: ['cut'], name: 'ฟรี', phone: ph, status: 'done', updatedAt: 1 });
+  r = await post({ a: 'create', booking: mk('FREEA2') });
+  ok(r.ok && r.booking.loyaltyRedeem, 'after 10 paid cuts the 11th is free');
+  r = await post({ a: 'create', booking: mk('FREEA3') }).catch(e => ({ ok: false }));
+  ok(!r.ok, 'the free cut can be used only once per 10 paid');
+}
 console.log('\n' + pass + ' checks passed');

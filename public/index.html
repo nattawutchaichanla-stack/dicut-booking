@@ -595,7 +595,7 @@ body[data-view=shop] #app>[data-v~=shop]{display:block;animation:fadeUp .25s eas
 .loyhead>span{font-size:.86rem;color:var(--muted)}
 .loyok{font-style:normal;font-weight:600;color:var(--ok);background:var(--ok-soft);padding:2px 8px;border-radius:999px;font-size:.8rem}
 .loyok.sm{font-size:.74rem}
-.stamps{display:grid;grid-template-columns:repeat(10,1fr);gap:4px}
+.stamps{display:grid;grid-template-columns:repeat(11,1fr);gap:3px}
 .stamps span{aspect-ratio:1;border-radius:50%;border:1.5px dashed var(--line);display:grid;place-items:center;color:#fff;max-width:30px}
 .stamps.big span{max-width:34px}
 .stamps span.on{background:var(--pole);border:0}
@@ -1994,6 +1994,9 @@ img{-webkit-touch-callout:none;-webkit-user-drag:none;user-drag:none}
 .rvtops{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.rvtops span{font-size:.78rem;padding:3px 10px;border-radius:999px;background:var(--chip);border:1px solid var(--line)}
 .rvlist{list-style:none;margin:0;padding:0;display:grid;gap:10px}.rvlist li{padding:10px 12px;border-radius:14px;background:var(--chip);border:1px solid var(--line)}
 .rvlist li div{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.rvlist small{color:var(--muted)}.rvlist p{margin:4px 0 0;font-size:.9rem}.rvlist .rvtl{color:#1f5fe0;font-size:.8rem}
+.stamps span small{font-size:.62rem;opacity:.55;font-weight:600}
+.stamps .gift{border-style:dashed}.stamps .gift.ready{animation:loyready 1.6s ease-in-out infinite}
+@keyframes loyready{0%,100%{transform:scale(1)}50%{transform:scale(1.12)}}
 </style>
 
 
@@ -2327,20 +2330,20 @@ function loyNoteHTML(ids,redeem){ // tell the customer which services do not ear
   if(!loy().active||!ids.length)return '';
   const el=ids.filter(id=>loy().services.includes(id)), no=ids.filter(id=>!loy().services.includes(id)); if(!no.length)return '';
   const names=no.map(id=>esc(svc(id).name)).join(', ');
-  return `<p class="loynote">${ic('scissors',14)}<span>${redeem?`ใช้สิทธิ์ตัดฟรีกับ${esc(svc(el[0]).name)} · ${names} ไม่อยู่ในสิทธิ์ จ่ายตามราคาปกติ`:el.length?`คิวนี้ได้ 1 แต้มจาก${esc(svc(el[0]).name)} · ${names} ไม่นับแต้ม`:`${names} ไม่นับแต้มสะสม ตัด ${loy().need} ฟรี 1 นับเฉพาะบริการตัดผม`}</span></p>`}
+  return `<p class="loynote">${ic('scissors',14)}<span>${redeem?`ใช้สิทธิ์ตัดฟรีกับ${esc(svc(el[0]).name)} · ${names} ไม่อยู่ในสิทธิ์ จ่ายตามราคาปกติ`:el.length?`คิวนี้ได้ 1 แต้มจาก${esc(svc(el[0]).name)} · ${names} ไม่นับแต้ม`:`${names} ไม่นับแต้มสะสม ตัดครบ ${loy().need} ครั้งที่ ${loy().need+1} ฟรี นับเฉพาะบริการตัดผม`}</span></p>`}
 function loyAmount(ids){ // free = one eligible service, worth up to the reward service price
   const el=ids.filter(id=>loy().services.includes(id)); if(!el.length)return 0;
   return Math.min(svc(loy().reward).price,Math.max(...el.map(id=>svc(id).price)));
 }
 function stampsHTML(st,big){
   const n=st.need, filled=st.rewards>0?n:st.stamps;
-  return `<div class="stamps ${big?'big':''}" role="img" aria-label="สะสม ${filled} จาก ${n} แต้ม">`+[...Array(n)].map((_,i)=>`<span class="${i<filled?'on':''} ${i===n-1?'gift':''}">${i===n-1?ic('scissors',big?16:12):i<filled?ic('check',big?14:10):''}</span>`).join('')+`</div>`;
+  return `<div class="stamps ${big?'big':''}" role="img" aria-label="สะสม ${filled} จาก ${n} แต้ม ครั้งที่ ${n+1} ตัดฟรี">`+[...Array(n)].map((_,i)=>`<span class="${i<filled?'on':''}">${i<filled?ic('check',big?14:10):`<small>${i+1}</small>`}</span>`).join('')+`<span class="gift ${st.rewards>0?'on ready':''}" title="ครั้งที่ ${n+1} ฟรี">${ic('scissors',big?16:12)}</span></div>`;
 }
 function loyCardHTML(st,name){
   if(!st)return '';
   const left=st.need-st.stamps;
-  return `<div class="loycard"><div class="loyhead"><b>${name?esc(name)+' · ':''}ตัด ${st.need} ครั้ง ฟรี 1</b><span>${st.rewards?`<em class="loyok">มีสิทธิ์ตัดฟรี ${st.rewards} ครั้ง</em>`:`${st.stamps}/${st.need} แต้ม`}</span></div>
-    ${stampsHTML(st,true)}<p class="hint">${st.rewards?'ใช้สิทธิ์ได้ตอนจองครั้งถัดไป หรือแจ้งช่างที่ร้าน':`อีก ${left} ครั้งได้ตัดฟรี`}</p></div>`;
+  return `<div class="loycard"><div class="loyhead"><b>${name?esc(name)+' · ':''}ตัดครบ ${st.need} ครั้ง ครั้งที่ ${st.need+1} ฟรี</b><span>${st.rewards?`<em class="loyok">มีสิทธิ์ตัดฟรี ${st.rewards} ครั้ง</em>`:`${st.stamps}/${st.need} แต้ม`}</span></div>
+    ${stampsHTML(st,true)}<p class="hint">${st.rewards?'ใช้สิทธิ์ได้ตอนจองครั้งถัดไป หรือแจ้งช่างที่ร้าน':`อีก ${left} ครั้งครบ ${st.need} · ครั้งถัดไปตัดฟรี`}</p></div>`;
 }
 const livePromos=()=>cfg.promos.filter(p=>p.active&&(!p.end||p.end>=today()));
 const blocking=x=>x.status==='confirmed'||x.status==='inprogress';
@@ -3030,7 +3033,7 @@ function stepTime(){
 function selDeal(){ // package first, then loyalty reward, then promos (no stacking)
   const pk=pkUsable();if(pk&&sel.usePkg!==false)return{kind:'pkg',title:'แพคเกจ '+pk.title,amt:selPrice(),pkg:pk};
   const st=loyState(sel.phone);
-  if(st&&st.rewards>0&&sel.useLoy){const a=loyAmount(sel.services);if(a>0)return{kind:'loy',title:'ตัด '+st.need+' ฟรี 1',amt:a,st}}
+  if(st&&st.rewards>0&&sel.useLoy){const a=loyAmount(sel.services);if(a>0)return{kind:'loy',title:'ตัดฟรีครั้งที่ '+(st.need+1),amt:a,st}}
   const rf=refDeal(); if(rf)return rf; // inviter's reward comes before time promos
   const bp=sel.time!==null?bestPromo(sel.services,sel.date,sel.time,sel.voucher):null;
   return bp?{kind:'promo',title:bp.p.title,amt:bp.amt,p:bp.p}:null;
@@ -3083,7 +3086,7 @@ function refFieldHTML(){const R=refCfg();if(!R.active||!(R.amount>0)||user)retur
   return refRewardHTML()+(isOld?'':`<label>เบอร์เพื่อนที่ชวนมา (ไม่บังคับ)<input id="fRef" type="tel" inputmode="tel" value="${esc(sel.ref||'')}" placeholder="ลูกค้าใหม่ ใส่เบอร์เพื่อนที่แนะนำร้าน"></label><div id="refBox">${refBoxInner()}</div>`)}
 function loyBoxHTML(){const dl=selDeal();return loyBoxInner()+loyNoteHTML(sel.services,dl&&dl.kind==='loy')}
 function loyBoxInner(){
-  const st=loyState(sel.phone); if(!st)return loy().services.some(id=>sel.services.includes(id))||!sel.services.length?`<p class="hint">ใส่เบอร์โทรเพื่อสะสมแต้ม ตัด ${loy().need} ครั้ง ฟรี 1</p>`:'';
+  const st=loyState(sel.phone); if(!st)return loy().services.some(id=>sel.services.includes(id))||!sel.services.length?`<p class="hint">ใส่เบอร์โทรเพื่อสะสมแต้ม ตัดครบ ${loy().need} ครั้ง ครั้งที่ ${loy().need+1} ฟรี</p>`:'';
   if(st.rewards>0&&loyAmount(sel.services)>0)return `${loyCardHTML(st)}<label class="ckl loyuse"><input type="checkbox" id="fUseLoy" ${sel.useLoy?'checked':''}> ใช้สิทธิ์ตัดฟรีกับคิวนี้ (ลด ${loyAmount(sel.services)} ฿ · ใช้ร่วมกับโปรอื่นไม่ได้)</label>`;
   return loyCardHTML(st);
 }
@@ -3135,7 +3138,7 @@ function stepConfirm(){
 function loyBannerHTML(){
   if(!loy().active)return '';
   const st=loyState(sel.phone);
-  return `<div class="loyban"><span class="loyic">${ic('scissors',20)}</span><div><b>ตัด ${loy().need} ครั้ง ฟรี 1</b><small>${st?(st.rewards?`คุณมีสิทธิ์ตัดฟรี ${st.rewards} ครั้ง`:`คุณมี ${st.stamps}/${st.need} แต้ม`):'สะสมแต้มอัตโนมัติด้วยเบอร์โทร ดูแต้มได้ที่แท็บ "ของฉัน"'}</small></div></div>`;
+  return `<div class="loyban"><span class="loyic">${ic('scissors',20)}</span><div><b>ตัดครบ ${loy().need} ครั้ง ครั้งที่ ${loy().need+1} ฟรี</b><small>${st?(st.rewards?`คุณมีสิทธิ์ตัดฟรี ${st.rewards} ครั้ง`:`คุณมี ${st.stamps}/${st.need} แต้ม`):'สะสมแต้มอัตโนมัติด้วยเบอร์โทร ดูแต้มได้ที่แท็บ "ของฉัน"'}</small></div></div>`;
 }
 /* ---------- promotion ad slots (auto carousel) ---------- */
 let adIdx=0, adHover=false;
@@ -3169,7 +3172,7 @@ function openAdDetail(key){
   if(String(key).startsWith('k:'))return openPkgDetail(key.slice(2));
   let h;
   if(key==='loy'){const L=loy(),img=okImg(L.img);
-    h=`<div class="addet-hero ${img?'has-img':''}" ${img?`style="--img:url('${img}')"`:''}><span class="ad-kicker">โปรประจำร้าน</span><b>ตัด ${L.need} ครั้ง ฟรี 1</b></div>
+    h=`<div class="addet-hero ${img?'has-img':''}" ${img?`style="--img:url('${img}')"`:''}><span class="ad-kicker">โปรประจำร้าน</span><b>ตัดครบ ${L.need} ครั้ง ครั้งที่ ${L.need+1} ฟรี</b></div>
       <p class="bio">${esc(L.desc||'สะสมแต้มอัตโนมัติด้วยเบอร์โทร ทุกครั้งที่ตัดเสร็จ')}</p>
       ${L.detail?`<div class="addet-text">${esc(L.detail)}</div>`:''}
       <p class="psub">เงื่อนไข</p><ul class="addet-list"><li>นับ 1 แต้มต่อการตัด 1 ครั้ง เมื่อช่างกดตัดเสร็จ</li><li>บริการที่นับแต้ม: ${L.services.map(id=>esc(svc(id).name)).join(', ')}</li><li>ครบ ${L.need} แต้ม ตัดฟรี 1 ครั้ง มูลค่าไม่เกิน ${svc(L.reward).price} ฿ (${esc(svc(L.reward).name)})</li><li>ใช้ร่วมกับโปรโมชั่นอื่นไม่ได้</li></ul>
@@ -3244,7 +3247,7 @@ function loyAdminHTML(){
   const L=loy(), red=bookings.filter(b=>b.loyaltyRedeem&&b.status==='done');
   const ready=Object.values(customers).filter(c=>(loyState(c.phone)||{}).rewards>0).length;
   return `<h2 class="sech">โปรหลักประจำร้าน</h2><section class="step loyadmin">
-    <div class="loyhead"><b>ตัด ${L.need} ครั้ง ฟรี 1</b><button class="ghost" id="loyToggle">${L.active?'ปิดโปร':'เปิดโปร'}</button></div>
+    <div class="loyhead"><b>ตัดครบ ${L.need} ครั้ง ครั้งที่ ${L.need+1} ฟรี</b><button class="ghost" id="loyToggle">${L.active?'ปิดโปร':'เปิดโปร'}</button></div>
     <div class="adlive">${loySlideHTML(L,'',true)}</div>
     <p class="hint">${L.active?'เปิดใช้อยู่':'ปิดอยู่ ลูกค้าจะไม่เห็นและไม่สะสมแต้ม'} · แจกตัดฟรีไปแล้ว ${red.length} ครั้ง · ลูกค้าที่ครบแต้มรอใช้ ${ready} คน</p>
     <div class="form" style="margin-top:12px">
@@ -4017,7 +4020,7 @@ function renderMyOut(){expireHolds();
     <label class="mynote">ทรงที่ชอบ / บอกช่าง<textarea id="myNote" rows="2" maxlength="200" placeholder="เช่น รองทรงสูง ข้างเฟดเบอร์ 1 ไม่ใส่เจล">${esc(c.note||'')}</textarea></label>
   </section>`;
   const nx=up[0], cards=[];
-  if(st){const left=st.need-st.stamps;cards.push(ccard({color:'green',date:'บัตรสะสมแต้ม',title:`ตัด ${st.need} ฟรี 1`,desc:st.rewards?`มีสิทธิ์ตัดฟรี ${st.rewards} ครั้ง`:`สะสมแล้ว ${st.stamps} แต้ม`,
+  if(st){const left=st.need-st.stamps;cards.push(ccard({color:'green',date:'บัตรสะสมแต้ม',title:`ตัดครบ ${st.need} ครั้งที่ ${st.need+1} ฟรี`,desc:st.rewards?`มีสิทธิ์ตัดฟรี ${st.rewards} ครั้ง`:`สะสมแล้ว ${st.stamps} แต้ม`,
     progLabel:'แต้ม',pct:st.rewards?100:st.stamps/st.need*100,progText:st.rewards?`${st.need}/${st.need}`:`${st.stamps}/${st.need}`,
     avatars:fav?[avatar(barber(fav[0]).name,barber(fav[0]).photo,'sm')]:[],add:'data-view="book"',addLabel:'จองคิว',pill:st.rewards?'ใช้สิทธิ์ได้เลย':`อีก ${left} ครั้งตัดฟรี`}))}
   if(nx){const mins=Math.round((fromKey(nx.date)-fromKey(today()))/60000)+nx.start-nm, br=barber(nx.barberId);

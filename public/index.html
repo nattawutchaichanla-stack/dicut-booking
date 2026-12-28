@@ -1835,6 +1835,17 @@ button.acctag.ask{background:var(--ink);color:#F2D676;cursor:pointer;font:inheri
 .ny-in p{margin:4px 0 0;max-width:30ch;line-height:1.55;color:rgba(255,255,255,.92);font-size:.95rem}
 .ny-in small{color:rgba(255,255,255,.75)}
 @media (prefers-reduced-motion:reduce){.ny-stars,.ny-fw{animation:none}.ny-fw{opacity:.8;transform:scale(1)}}
+.ad.ad-hol,.addet-hero.ad-hol{background:linear-gradient(135deg,#0b2a86,#1f5fe0 60%,#3d7bff)!important;position:relative}
+.ad.ad-hol .ad-kicker,.addet-hero.ad-hol .ad-kicker{display:inline-flex;align-items:center;gap:5px;color:#ffd23f}
+.ad.ad-hol h3{font-size:1.35rem;line-height:1.25;max-width:70%}
+.hol-cal{position:absolute;right:16px;top:50%;transform:translateY(-50%) rotate(4deg);display:flex;align-items:center;gap:4px;padding:12px 14px;border-radius:16px;background:#ffd23f;color:#0b2a86;box-shadow:0 8px 20px rgba(0,0,0,.25)}
+.hol-cal b{font:700 1.7rem Urbanist,sans-serif;line-height:1}.hol-cal i{font-style:normal;font-weight:700}
+.hol-note{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;margin:0 0 12px;border-radius:16px;background:color-mix(in srgb,#ffd23f 18%,transparent);border:1px solid color-mix(in srgb,#e7a91a 45%,transparent);color:var(--ink)}
+.hol-note svg{flex:none;margin-top:2px;color:#b7791f}.hol-note small{color:var(--muted)}
+.hol-row{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;align-items:end;padding:10px 0;border-bottom:1px solid var(--line)}
+.hol-row .hol-n{grid-column:1/3}.hol-row .hol-x{grid-row:1/3;grid-column:3;align-self:center;padding:8px}
+.ny-hol{margin-top:6px;padding:10px 14px;border-radius:14px;background:rgba(255,210,63,.16);border:1px solid rgba(255,210,63,.5);font-size:.88rem;line-height:1.5}
+.ny-hol b{color:#ffd23f}
 </style>
 
 
@@ -2122,7 +2133,7 @@ if(!Array.isArray(cfg.promos))cfg.promos=JSON.parse(JSON.stringify(DEFAULT_CFG.p
 cfg.barbers.forEach(b=>{const d=DEFAULT_CFG.barbers.find(x=>x.id===b.id);if(d)['years','skills','bio'].forEach(f=>{if(b[f]===undefined)b[f]=d[f]})});
 const svc=id=>cfg.services.find(s=>s.id===id)||{name:'(บริการที่ลบไปแล้ว)',min:30,price:0};
 const barber=id=>cfg.barbers.find(b=>b.id===id)||{name:'(ช่างที่ลบไปแล้ว)',days:[],start:0,end:0};
-const works=(b,date)=>b.days.includes(fromKey(date).getDay());
+const works=(b,date)=>!shopOff(date)&&b.days.includes(fromKey(date).getDay());
 const winStart=b=>Math.max(cfg.open,b.start), winEnd=b=>Math.min(cfg.close,b.end);
 const bIds=x=>x.services&&x.services.length?x.services:[x.serviceId];
 const bName=x=>bIds(x).map(id=>svc(id).name).join(' + ');
@@ -2832,7 +2843,7 @@ function renderCustomer(){
   adBind();if(typeof VIEW_TITLE!=='undefined')renderNotch();
 }
 function stepSvc(){
-  return `<h3 class="wt">ค่าบริการ</h3><p class="hint">เลือกได้ 1 บริการต่อการจอง 1 คิว</p>${tryonOn()?`<button class="tryon-cta" data-tryon>${ic('zap',18)}<span><b>ลองทรงผมกับหน้าตัวเอง</b><small>ใส่รูปหน้าตัวเอง เลือกทรง ดูก่อนตัดว่าเข้ากันไหม</small></span></button>`:''}<div class="svc">`+
+  return `${holBookHTML()}<h3 class="wt">ค่าบริการ</h3><p class="hint">เลือกได้ 1 บริการต่อการจอง 1 คิว</p>${tryonOn()?`<button class="tryon-cta" data-tryon>${ic('zap',18)}<span><b>ลองทรงผมกับหน้าตัวเอง</b><small>ใส่รูปหน้าตัวเอง เลือกทรง ดูก่อนตัดว่าเข้ากันไหม</small></span></button>`:''}<div class="svc">`+
     cfg.services.map(x=>`<button data-svc="${x.id}" class="${G('svc:'+x.id)?'has-th':''}" aria-pressed="${sel.services.includes(x.id)}"><span class="ck" aria-hidden="true">${ic('check',14)}</span>${G('svc:'+x.id)?`<span class="sthumb" style="${gbg('svc:'+x.id)}" aria-hidden="true"></span>`:''}<span class="sn"><b>${esc(x.name)}</b><small>${x.min} นาที${livePromos().some(p=>!p.services.length||p.services.includes(x.id))?' <em class="ptag">มีโปร</em>':''}${loy().active&&!loy().services.includes(x.id)?' <em class="ntag">ไม่นับแต้ม</em>':''}</small>${x.note?`<small class="snote">${esc(x.note)}</small>`:''}</span>${svcPriceHTML(x)}</button>`).join('')+`</div>`;
 }
 function stepBarber(){
@@ -2997,6 +3008,7 @@ function promoSlideHTML(p,preview){
 function adSlides(){
   const out=[];
   if(nyOn())out.push(nySlideHTML());
+  upHolidays().forEach(h=>out.push(holSlideHTML(h)));
   liveNotices().forEach(n=>out.push(noticeSlideHTML(n)));
   if(tryonOn())out.push(tryonSlideHTML());
   livePkgs().forEach(k=>out.push(pkgSlideHTML(k)));
@@ -3099,7 +3111,7 @@ function loyAdminHTML(){
 function renderPromos(){
   if(!isOwner()){secPromos.innerHTML='';return}
   const used=id=>bookings.filter(b=>b.promoId===id&&b.status!=='cancelled');
-  let h=payAdminHTML()+loyAdminHTML()+refAdminHTML()+pkgAdminHTML()+nyAdminHTML()+tryonAdminHTML()+noticeAdminHTML()+`<h2 class="sech">โปรโมชั่นอื่น</h2><section class="step"><p class="hint" style="margin-bottom:10px">แบนเนอร์เรียงตามลำดับนี้ ใช้ลูกศรเพื่อสลับลำดับ</p><div class="plist">`;
+  let h=payAdminHTML()+loyAdminHTML()+refAdminHTML()+pkgAdminHTML()+holAdminHTML()+nyAdminHTML()+tryonAdminHTML()+noticeAdminHTML()+`<h2 class="sech">โปรโมชั่นอื่น</h2><section class="step"><p class="hint" style="margin-bottom:10px">แบนเนอร์เรียงตามลำดับนี้ ใช้ลูกศรเพื่อสลับลำดับ</p><div class="plist">`;
   h+=cfg.promos.map(p=>{const u=used(p.id),tot=u.reduce((a,b)=>a+(b.discount||0),0);
     return `<div class="prow ${p.active?'':'off'}">${p.img?`<span class="pthumb" style="background-image:url('${p.img}')"></span>`:''}<div class="pinfo"><span class="pval">${promoLabel(p)}</span><b>${esc(p.title)}</b><small>${esc(promoCond(p))} · ${+p.limit>0?'จำกัด '+(+p.limit)+' สิทธิ์':'ไม่จำกัดสิทธิ์'}</small><small>ใช้แล้ว ${u.length} คิว · ลดไปรวม ${tot.toLocaleString()} ฿</small></div>
       <div class="pact"><button class="icon-btn" data-pmove="${p.id}|-1" aria-label="เลื่อนขึ้น" ${cfg.promos.indexOf(p)===0?'disabled':''}>↑</button><button class="icon-btn" data-pmove="${p.id}|1" aria-label="เลื่อนลง" ${cfg.promos.indexOf(p)===cfg.promos.length-1?'disabled':''}>↓</button><button class="ghost" data-ptoggle="${p.id}">${p.active?'ปิดโปร':'เปิดโปร'}</button><button class="ghost" data-pedit="${p.id}">แก้ไข</button></div></div>`}).join('')||'<p class="hint">ยังไม่มีโปรโมชั่น</p>';
@@ -5388,9 +5400,9 @@ function nyBurst(cls,c){var dots=[],n=14,r=34;for(var k=0;k<n;k++){var a=k/n*Mat
 function nyArt(){return '<div class="ny-sky" aria-hidden="true"><i class="ny-stars"></i><i class="ny-stars s2"></i>'+nyBurst('f1','#ffd23f')+nyBurst('f2','#9cc4ff')+nyBurst('f3','#fff3b0')+'<i class="ny-glow"></i></div>'}
 function nySlideHTML(){var y=nyYear();
   return `<article class="ad ad-ny" data-nyopen tabindex="0" role="button" aria-label="สวัสดีปีใหม่ ${y}">${nyArt()}<div class="ad-body"><span class="ad-kicker">✦ ${esc(cfg.shopName||'DI-CUT')} ✦</span>
-    <span class="ny-hny">Happy New Year</span><b class="ny-year">${y}</b><p>สวัสดีปีใหม่ ${y+543} · ${esc(nyMsg()).slice(0,60)}</p><button class="ad-cta" data-view="book">จองคิวรับปีใหม่</button></div></article>`}
+    <span class="ny-hny">Happy New Year</span><b class="ny-year">${y}</b><p>${upHolidays().length?'🗓 ร้านหยุด '+holRange(upHolidays()[0])+' · เปิด '+thaiDate(holNext(upHolidays()[0])):'สวัสดีปีใหม่ '+(y+543)+' · '+esc(nyMsg()).slice(0,60)}</p><button class="ad-cta" data-view="book">จองคิวรับปีใหม่</button></div></article>`}
 function openNY(){var y=nyYear();if(!y)return;
-  showSheet(`<div class="ny-card">${nyArt()}<div class="ny-in"><span class="ny-pill">${y}</span><span class="ny-hny big">Happy New Year</span><b class="ny-th">สวัสดีปีใหม่ ${y+543}</b><p>${esc(nyMsg())}</p><small>— ทีมงาน ${esc(cfg.shopName||'DI-CUT')} ✂</small></div></div>
+  showSheet(`<div class="ny-card">${nyArt()}<div class="ny-in"><span class="ny-pill">${y}</span><span class="ny-hny big">Happy New Year</span><b class="ny-th">สวัสดีปีใหม่ ${y+543}</b><p>${esc(nyMsg())}</p>${upHolidays().slice(0,1).map(h=>`<div class="ny-hol">🗓 ร้านหยุด <b>${holRange(h)}</b>${h.note?' · '+esc(h.note):''}<br>เปิดตามปกติ ${thaiDate(holNext(h))}</div>`).join('')}<small>— ทีมงาน ${esc(cfg.shopName||'DI-CUT')} ✂</small></div></div>
     <div class="actions"><button class="okb" data-nybook style="grid-column:1/-1">${ic('calendar',16)} จองคิวรับปีใหม่</button><button data-close style="grid-column:1/-1">ขอบคุณครับ</button></div>`)}
 function nyAutoShow(){try{if(!nyOn()||user||needWelcome()||dlg.open)return;var y=nyYear(),k='barber-ny';var seen='';try{seen=localStorage.getItem(k)||''}catch(_){}
   if(seen===String(y))return;try{localStorage.setItem(k,String(y))}catch(_){}openNY()}catch(_){}}
@@ -5406,6 +5418,40 @@ function nyAdminHTML(){const N=nyCfg(),y=nyYear()||(new Date().getFullYear()+1);
     <button class="ghost" data-nyopen type="button" style="width:100%">ดูตัวอย่างภาพ</button></section>`}
 document.addEventListener('change',e=>{if(!['nyOn','nyMsg'].includes(e.target.id)||!isOwner())return;const N=nyCfg();
   if(e.target.id==='nyOn')N.on=e.target.checked;else N.msg=e.target.value.trim().slice(0,240);saveCfg();renderCustomer();toast('บันทึกแล้ว')});
+/* ---------- shop holidays: whole shop closed on a date range (no barber works, booking closed) ---------- */
+function holDefault(){return [{id:'h2027ny',from:'2026-12-30',to:'2027-01-03',note:'หยุดเทศกาลปีใหม่'}]}
+function holidays(){try{var L=cfg.holidays;if(!Array.isArray(L)){L=holDefault();cfg.holidays=L}return L.filter(function(h){return h&&h.from&&h.to&&h.from<=h.to})}catch(_){return []}}
+function shopOff(k){try{var L=cfg&&cfg.holidays;if(!Array.isArray(L))L=holDefault();for(var i=0;i<L.length;i++){var h=L[i];if(h&&h.from&&h.to&&k>=h.from&&k<=h.to)return h}}catch(_){}return null}
+function holNext(h){var d=fromKey(h.to);d.setDate(d.getDate()+1);return dkey(d)}
+function holD(k){return String(thaiDate(k)).replace(/^[^\s\d]+\s+(?=\d)/,'')}
+function holRange(h){return h.from===h.to?holD(h.from):holD(h.from)+' – '+holD(h.to)}
+function upHolidays(){var t=today(),lim=fromKey(t);lim.setDate(lim.getDate()+21);var L=dkey(lim);return holidays().filter(function(h){return h.to>=t&&h.from<=L}).sort(function(a,b){return a.from.localeCompare(b.from)})}
+function holSlideHTML(h){var now=today()>=h.from;
+  return `<article class="ad ad-hol" data-holopen="${esc(h.id||'')}" tabindex="0" role="button" aria-label="ประกาศวันหยุด ${holRange(h)}"><div class="ad-body"><span class="ad-kicker">${ic('calendar',13)} ประกาศวันหยุดร้าน</span>
+    <h3>${now?'วันนี้ร้านหยุด':'ร้านหยุด'} ${holRange(h)}</h3><p>${esc(h.note||'งดให้บริการ')} · เปิดตามปกติ ${thaiDate(holNext(h))}</p><small>จองคิวล่วงหน้าวันที่ร้านเปิดได้ตามปกติ</small></div>
+    <div class="hol-cal" aria-hidden="true"><b>${fromKey(h.from).getDate()}</b><i>–</i><b>${fromKey(h.to).getDate()}</b></div></article>`}
+function openHol(){var L=upHolidays();if(!L.length)return;
+  showSheet(`<div class="addet-hero ad-hol"><span class="ad-kicker">${ic('calendar',13)} ประกาศวันหยุดร้าน</span><b>${L.map(holRange).join(', ')}</b></div>
+    ${L.map(h=>`<p class="bio"><b>${holRange(h)}</b> · ${esc(h.note||'ร้านหยุด งดให้บริการ')}<br>เปิดตามปกติ ${thaiDate(holNext(h))}</p>`).join('')}
+    <p class="psub">ช่วงวันหยุดจะจองคิวไม่ได้ จองล่วงหน้าวันที่ร้านเปิดได้เลย</p>
+    <div class="actions"><button class="okb" data-nybook style="grid-column:1/-1">${ic('calendar',16)} จองคิววันที่ร้านเปิด</button><button data-close style="grid-column:1/-1">ปิด</button></div>`)}
+function holBookHTML(){var L=upHolidays();if(!L.length)return '';var h=L[0];
+  return `<div class="hol-note">${ic('calendar',16)}<span><b>ร้านหยุด ${holRange(h)}</b>${h.note?' · '+esc(h.note):''}<br><small>วันดังกล่าวจองคิวไม่ได้ · เปิดตามปกติ ${thaiDate(holNext(h))}</small></span></div>`}
+function holAdminHTML(){var L=holidays();
+  return `<h2 class="sech">วันหยุดร้าน</h2><section class="step"><p class="hint">ร้านปิดทั้งร้านในช่วงวันที่นี้: ลูกค้าจองคิวไม่ได้ ช่างทุกคนขึ้นว่าหยุด และขึ้นประกาศในหน้าแรกอัตโนมัติ 3 สัปดาห์ก่อนถึงวันหยุด</p>
+    <div class="hol-list">${L.map((h,i)=>`<div class="hol-row"><label>ตั้งแต่<input type="date" data-holf="${i}" value="${esc(h.from)}"></label><label>ถึง<input type="date" data-holt="${i}" value="${esc(h.to)}"></label><label class="hol-n">หมายเหตุ<input data-holn="${i}" maxlength="40" value="${esc(h.note||'')}" placeholder="เช่น หยุดเทศกาลปีใหม่"></label><button type="button" class="ghost hol-x" data-holdel="${i}" aria-label="ลบวันหยุดนี้">${ic('x',16)}</button></div>`).join('')||'<p class="hint">ยังไม่มีวันหยุด</p>'}</div>
+    <button type="button" class="ghost" data-holadd style="width:100%;margin-top:8px">${ic('plus',16)} เพิ่มวันหยุด</button></section>`}
+function holSave(){saveCfg();renderCustomer();toast('บันทึกวันหยุดแล้ว')}
+function holRerender(){try{renderPromos()}catch(_){}}
+document.addEventListener('change',e=>{const t=e.target;if(!isOwner())return;const f=t.dataset.holf,to=t.dataset.holt,n=t.dataset.holn;if(f==null&&to==null&&n==null)return;const L=holidays();
+  const i=+(f!=null?f:to!=null?to:n),h=cfg.holidays[i];if(!h)return;if(f!=null)h.from=t.value;if(to!=null)h.to=t.value;if(n!=null)h.note=t.value.trim().slice(0,40);
+  if(h.from&&h.to&&h.from>h.to){if(f!=null)h.to=h.from;else h.from=h.to}holSave();holRerender()});
+document.addEventListener('click',e=>{const t=e.target.closest('[data-holadd],[data-holdel],[data-holopen]');if(!t)return;
+  if(t.hasAttribute('data-holopen')){openHol();return}
+  if(!isOwner())return;holidays();
+  if(t.hasAttribute('data-holadd')){const k=today();cfg.holidays.push({id:'h'+Date.now().toString(36),from:k,to:k,note:''});holSave();holRerender();return}
+  const i=+t.dataset.holdel;cfg.holidays.splice(i,1);holSave();holRerender()});
+document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches&&e.target.matches('[data-holopen]')){e.preventDefault();openHol()}});
 window.__appReady=1;
 </script>
 </body>

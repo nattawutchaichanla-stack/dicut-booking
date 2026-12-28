@@ -1879,6 +1879,24 @@ button.acctag.ask{background:var(--ink);color:#F2D676;cursor:pointer;font:inheri
 .ny-splash .nys-year{font-size:clamp(4.4rem,23vw,7rem)}
 .ny-snow{position:absolute;left:0;right:0;bottom:0;height:120px;z-index:1;pointer-events:none;background:radial-gradient(120% 100% at 50% 120%,rgba(220,235,255,.35),transparent 70%)}
 .ny-xm{display:block;font-family:Marcellus,Georgia,serif;font-size:1.05rem;color:#dbe7ff;letter-spacing:.04em;text-shadow:0 1px 10px rgba(90,150,255,.8)}
+.nys-brand{display:inline-flex;align-items:center;gap:8px}
+.nys-sc{width:26px;height:26px;overflow:visible}.nys-sc.flip{transform:scaleX(-1)}
+.nys-sc .b1,.nys-sc .b2{transform-origin:30px 30px;animation:nyssnip 1.1s ease-in-out infinite}
+.nys-sc .b1{--a:-14deg}.nys-sc .b2{--a:14deg}
+@keyframes nyssnip{0%,55%,100%{transform:rotate(0)}25%{transform:rotate(var(--a))}}
+.nys-tag{display:inline-block;padding:5px 16px;border-radius:999px;background:rgba(255,210,63,.16);border:1px solid rgba(255,210,63,.55);color:#ffe7a0;font:500 .92rem Prompt,sans-serif;letter-spacing:.02em}
+.ny-splash.on .nys-tag{animation:nysfade 1s .35s cubic-bezier(.2,.7,.2,1) both}
+.nys-pole{position:absolute;top:9%;z-index:2;display:flex;flex-direction:column;align-items:center;width:30px;height:min(30vh,230px);filter:drop-shadow(0 6px 14px rgba(0,0,0,.45))}
+.nys-pole.l{left:14px}.nys-pole.r{right:14px}
+.nys-pole .cap{display:block;width:30px;height:16px;border-radius:15px 15px 4px 4px;background:linear-gradient(90deg,#b8860b,#ffe08a 45%,#c9961e)}
+.nys-pole .cap:last-child{border-radius:4px 4px 15px 15px}
+.nys-pole .glass{position:relative;display:block;flex:1;width:22px;overflow:hidden;border-radius:3px;background:#fff;box-shadow:inset 4px 0 6px rgba(255,255,255,.8),inset -5px 0 8px rgba(0,0,0,.25)}
+.nys-pole .stripes{position:absolute;left:0;right:0;top:-60px;bottom:0;background:repeating-linear-gradient(-35deg,#d62a2a 0 9px,#fff 9px 18px,#1f5fe0 18px 27px,#fff 27px 36px);animation:nyspole 1.6s linear infinite}
+.nys-pole .glass::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(255,255,255,.55),transparent 35%,transparent 70%,rgba(0,0,0,.2))}
+@keyframes nyspole{from{transform:translateY(0)}to{transform:translateY(43.95px)}}
+.ny-splash.on .nys-pole{animation:nysfade 1.2s .2s cubic-bezier(.2,.7,.2,1) both}
+@media (max-height:720px){.nys-pole{display:none}}
+@media (prefers-reduced-motion:reduce){.nys-pole .stripes,.nys-sc .b1,.nys-sc .b2{animation:none!important}}
 .nys-th{font-size:1.25rem;text-shadow:0 2px 12px rgba(0,0,0,.35)}
 .ny-splash .nys-hny{text-shadow:0 3px 18px rgba(0,0,0,.45),0 0 24px rgba(120,170,255,.6)}
 .nys-cv{position:absolute;inset:0;width:100%;height:100%;z-index:3;pointer-events:none}
@@ -5472,6 +5490,8 @@ function nyFx(cv){var stop=false;if(!cv||!cv.getContext)return function(){};var 
   var cols=['#ffd889','#fff1c7','#ffe3a3','#ffffff','#bcd4ff'];
   var xm=nyXmas(),B=[];
   for(var i=0;i<(rm?0:(xm?16:26));i++)F.push({x:Math.random()*W,y:Math.random()*H,r:.8+Math.random()*1.8,vy:8+Math.random()*16,vx:-4+Math.random()*8,a:.25+Math.random()*.5,ph:Math.random()*6,g:1});
+  var SCI=new Image();SCI.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><g fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"><path d="M30 30L58 10M30 30L58 50M22 38L30 30M22 22L30 30"/><circle cx="16" cy="44" r="9"/><circle cx="16" cy="16" r="9"/></g></svg>');
+  for(var sc=0;sc<(rm?0:7);sc++)F.push({x:Math.random()*W,y:Math.random()*H,r:9+Math.random()*7,vy:22+Math.random()*18,vx:-5+Math.random()*10,a:.45+Math.random()*.25,ph:Math.random()*6,g:2,rot:Math.random()*6,vr:-.8+Math.random()*1.6});
   if(xm){for(var s2=0;s2<(rm?0:90);s2++){var z=Math.random();F.push({x:Math.random()*W,y:Math.random()*H,r:.7+z*2.6,vy:14+z*34,vx:-6+Math.random()*12,a:.35+z*.55,ph:Math.random()*6,g:0,bl:z>.85})}
     for(var b2=0;b2<(rm?0:11);b2++)B.push({x:Math.random()*W,y:H*(.05+Math.random()*.45),r:10+Math.random()*26,c:Math.random()<.6?'90,150,255':'255,214,140',a:.12+Math.random()*.2,ph:Math.random()*6,vx:-3+Math.random()*6})}
   function rocket(){R.push({x:W*(.18+Math.random()*.64),y:H*.62,vx:-12+Math.random()*24,vy:-(H*.55+Math.random()*H*.15),ty:H*(.1+Math.random()*.18),c:cols[Math.floor(Math.random()*cols.length)]})}
@@ -5486,7 +5506,8 @@ function nyFx(cv){var stop=false;if(!cv||!cv.getContext)return function(){};var 
     for(var m=0;m<B.length;m++){var o=B[m];o.x+=o.vx*dt;if(o.x<-40)o.x=W+40;if(o.x>W+40)o.x=-40;var al=o.a*(.7+.3*Math.sin(now/1200+o.ph)),gr=x.createRadialGradient(o.x,o.y,0,o.x,o.y,o.r);gr.addColorStop(0,'rgba('+o.c+','+al+')');gr.addColorStop(.7,'rgba('+o.c+','+(al*.5)+')');gr.addColorStop(1,'rgba('+o.c+',0)');x.fillStyle=gr;x.beginPath();x.arc(o.x,o.y,o.r,0,7);x.fill()}
     for(var k=0;k<F.length;k++){var f=F[k];f.y+=f.vy*dt;f.x+=f.vx*dt+Math.sin(now/1400+f.ph)*(f.g?.15:.5);if(f.y>H+5){f.y=-5;f.x=Math.random()*W}
       var tw=f.g?.6+.4*Math.sin(now/700+f.ph):1;x.globalAlpha=f.a*tw;
-      if(f.g){x.fillStyle='#ffe6a8';x.beginPath();x.arc(f.x,f.y,f.r,0,7);x.fill()}
+      if(f.g===2){if(SCI.complete&&SCI.naturalWidth){f.rot+=f.vr*dt;x.save();x.translate(f.x,f.y);x.rotate(f.rot);x.drawImage(SCI,-f.r,-f.r,f.r*2,f.r*2);x.restore()}}
+      else if(f.g){x.fillStyle='#ffe6a8';x.beginPath();x.arc(f.x,f.y,f.r,0,7);x.fill()}
       else{var sg=x.createRadialGradient(f.x,f.y,0,f.x,f.y,f.r*(f.bl?2.2:1.4));sg.addColorStop(0,'rgba(255,255,255,1)');sg.addColorStop(.55,'rgba(235,244,255,.8)');sg.addColorStop(1,'rgba(235,244,255,0)');x.fillStyle=sg;x.beginPath();x.arc(f.x,f.y,f.r*(f.bl?2.2:1.4),0,7);x.fill()}}
     x.globalAlpha=1;x.globalCompositeOperation='source-over';requestAnimationFrame(frame)}
   requestAnimationFrame(frame);return function(){stop=true;window.removeEventListener('resize',size)}}
@@ -5494,8 +5515,8 @@ function nySplash(force){if((!force&&!nySplashWanted())||!nyYear()||document.que
   try{localStorage.setItem('barber-ny',String(y))}catch(_){}
   var h=upHolidays()[0],el=document.createElement('div');el.className='ny-splash';el.setAttribute('role','dialog');el.setAttribute('aria-label','สวัสดีปีใหม่ '+y);
   el.innerHTML=`<div class="nys-bg" aria-hidden="true">${NY_BG.map((u,i)=>`<img src="${u}" alt="" style="animation-delay:${i*3.2-.01}s;object-position:${['60% 40%','20% 12%','50% 50%','50% 50%'][i]};transform-origin:${i===1?'30% 20%':'50% 50%'}">`).join('')}</div><i class="nys-shade" aria-hidden="true"></i>
-    <i class="ny-snow" aria-hidden="true"></i><canvas class="nys-cv" aria-hidden="true"></canvas>
-    <div class="nys-in"><span class="nys-brand">✦ ${esc(cfg.shopName||'DI-CUT')} ✦</span>${nyXmas()?'<span class="nys-xm">Merry Christmas</span><span class="nys-amp">&amp;</span>':''}<span class="ny-hny nys-hny">Happy New Year</span><b class="nys-year" data-y="${y}">${y}</b><b class="ny-th nys-th">${nyXmas()?'สุขสันต์วันคริสต์มาส &amp; ':''}สวัสดีปีใหม่ ${y+543}</b>
+    <i class="ny-snow" aria-hidden="true"></i>${['l','r'].map(s=>`<i class="nys-pole ${s}" aria-hidden="true"><b class="cap"></b><b class="glass"><b class="stripes"></b></b><b class="cap"></b></i>`).join('')}<canvas class="nys-cv" aria-hidden="true"></canvas>
+    <div class="nys-in"><span class="nys-brand"><svg class="nys-sc" viewBox="0 0 64 64" aria-hidden="true"><g class="b1"><path d="M30 30 L58 10" stroke="#ffd23f" stroke-width="4" stroke-linecap="round"/><circle cx="16" cy="44" r="9" fill="none" stroke="#ffd23f" stroke-width="4"/><path d="M22 38 L30 30" stroke="#ffd23f" stroke-width="4" stroke-linecap="round"/></g><g class="b2"><path d="M30 30 L58 50" stroke="#fff3b0" stroke-width="4" stroke-linecap="round"/><circle cx="16" cy="16" r="9" fill="none" stroke="#fff3b0" stroke-width="4"/><path d="M22 22 L30 30" stroke="#fff3b0" stroke-width="4" stroke-linecap="round"/></g><circle cx="30" cy="30" r="2.6" fill="#0b2a86" stroke="#ffd23f" stroke-width="1.5"/></svg>${esc(cfg.shopName||'DI-CUT')}<svg class="nys-sc flip" viewBox="0 0 64 64" aria-hidden="true"><g class="b1"><path d="M30 30 L58 10" stroke="#ffd23f" stroke-width="4" stroke-linecap="round"/><circle cx="16" cy="44" r="9" fill="none" stroke="#ffd23f" stroke-width="4"/><path d="M22 38 L30 30" stroke="#ffd23f" stroke-width="4" stroke-linecap="round"/></g><g class="b2"><path d="M30 30 L58 50" stroke="#fff3b0" stroke-width="4" stroke-linecap="round"/><circle cx="16" cy="16" r="9" fill="none" stroke="#fff3b0" stroke-width="4"/><path d="M22 22 L30 30" stroke="#fff3b0" stroke-width="4" stroke-linecap="round"/></g><circle cx="30" cy="30" r="2.6" fill="#0b2a86" stroke="#ffd23f" stroke-width="1.5"/></svg></span>${nyXmas()?'<span class="nys-xm">Merry Christmas</span><span class="nys-amp">&amp;</span>':''}<span class="ny-hny nys-hny">Happy New Year</span><b class="nys-year" data-y="${y}">${y}</b><b class="ny-th nys-th">${nyXmas()?'สุขสันต์วันคริสต์มาส &amp; ':''}สวัสดีปีใหม่ ${y+543}</b><span class="nys-tag">✂ ตัดผมใหม่ หล่อรับปีใหม่ ✂</span>
     <p>${esc(nyMsg())}</p>${h?`<div class="ny-hol">🗓 ร้านหยุด <b>${holRange(h)}</b>${h.note?' · '+esc(h.note):''}<br>เปิดตามปกติ ${thaiDate(holNext(h))}</div>`:''}</div><button class="nys-skip" type="button" aria-label="ข้าม">ข้าม <span>7</span></button><i class="nys-bar"><b></b></i>`;
   document.body.appendChild(el);requestAnimationFrame(()=>el.classList.add('on'));
   var n=7,sk=el.querySelector('.nys-skip span'),tm=setInterval(()=>{n--;if(sk)sk.textContent=n;if(n<=0)close()},1000),stopFx=nyFx(el.querySelector('.nys-cv'));

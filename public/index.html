@@ -1950,6 +1950,10 @@ button.acctag.ask{background:var(--ink);color:#F2D676;cursor:pointer;font:inheri
   .mh-left{order:1;text-align:left;justify-self:start}.mh-center{order:2;height:min(70vh,640px)}.mh-circle{width:min(36vw,460px);bottom:12%}.mh-right{order:3;text-align:left;justify-self:start}.mh-kick{text-align:left}}
 @media (min-width:700px) and (max-aspect-ratio:1/1){.mh-center{height:44vh}.mh-circle{width:min(56vw,36vh)}.mh-right h1{font-size:5rem}.mh-left p{font-size:1.05rem}.mh-left{max-width:40ch}}
 @media (max-height:720px){.mh-center{height:34vh}.mh-right h1{font-size:2.5rem}.mh-left p:first-child{display:none}.mh-main{gap:8px}}
+/* no long-press image pop-out / drag anywhere in the app */
+img{-webkit-touch-callout:none;-webkit-user-drag:none;user-drag:none}
+.ny-splash,.ny-splash *{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.ny-splash img{pointer-events:none}
 /* shop logo on the opening screen */
 .mh-logo-img{height:48px;width:auto;filter:drop-shadow(0 3px 8px rgba(0,0,0,.3))}
 .mh-badge{position:absolute;z-index:3;right:max(4%,calc(50% - min(36vw,16vh,180px) - 30px));bottom:2%;width:clamp(78px,24vw,150px);height:auto;transform-origin:50% 90%;filter:drop-shadow(0 10px 18px rgba(0,0,0,.35));animation:mhbadge .8s 1.3s cubic-bezier(.2,1.4,.4,1) both,mhfloat 3.2s 2.2s ease-in-out infinite}
@@ -5570,11 +5574,11 @@ function nySplash(force){if((!force&&!nySplashWanted())||!nyYear()||document.que
   try{localStorage.setItem('barber-ny',String(y))}catch(_){}
   var h=upHolidays()[0],el=document.createElement('div');el.className='ny-splash mh';el.setAttribute('role','dialog');el.setAttribute('aria-label','สวัสดีปีใหม่ '+y);
   var xm=nyXmas(),lh=lineHref(),fh=fbHref(),th=telHref();
-  el.innerHTML=`<header class="mh-head"><span class="mh-logo"><img class="mh-logo-img" src="${NY_LOGO}" alt="${esc(cfg.shopName||'DI-CUT')}"><i class="mh-pole" aria-hidden="true"><b></b></i></span><button class="nys-skip" type="button" aria-label="ข้าม">ข้าม <span>7</span></button></header>
+  el.innerHTML=`<header class="mh-head"><span class="mh-logo"><img class="mh-logo-img" draggable="false" src="${NY_LOGO}" alt="${esc(cfg.shopName||'DI-CUT')}"><i class="mh-pole" aria-hidden="true"><b></b></i></span><button class="nys-skip" type="button" aria-label="ข้าม">ข้าม <span>7</span></button></header>
     <p class="mh-kick">${xm?'Merry Christmas &amp; ':''}Happy New Year ${y}</p>
     <main class="mh-main">
       <div class="mh-left"><p>${esc(nyMsg())}</p>${h?`<p class="mh-hol">ร้านหยุด <b>${holRange(h)}</b> · เปิดตามปกติ ${thaiDate(holNext(h))}</p>`:''}<button class="mh-more" data-nybook type="button">จองคิวรับปีใหม่ →</button></div>
-      <div class="mh-center" aria-hidden="true"><i class="mh-circle"></i><img class="mh-img" src="${NY_MODEL}" alt=""><img class="mh-badge" src="${NY_LOGO}" alt=""></div>
+      <div class="mh-center" aria-hidden="true"><i class="mh-circle"></i><img class="mh-img" draggable="false" src="${NY_MODEL}" alt=""><img class="mh-badge" draggable="false" src="${NY_LOGO}" alt=""></div>
       <div class="mh-right"><h1>หล่อรับ<br>ปีใหม่.</h1><span class="mh-th">สวัสดีปีใหม่ ${y+543}</span></div>
     </main>
     <footer class="mh-foot"><span class="mh-soc">${lh?`<a href="${esc(lh)}" target="_blank" rel="noopener" aria-label="LINE">LINE</a>`:''}${fh?`<a href="${esc(fh)}" target="_blank" rel="noopener" aria-label="Facebook">${ic('users',18)}</a>`:''}${th?`<a href="${esc(th)}" aria-label="โทร">${ic('phone',18)}</a>`:''}</span><span class="mh-loc">${ic('pin',14)} ${esc(cfg.branch||'')}</span></footer>
@@ -5582,7 +5586,7 @@ function nySplash(force){if((!force&&!nySplashWanted())||!nyYear()||document.que
   document.body.appendChild(el);requestAnimationFrame(()=>el.classList.add('on'));
   var n=7,sk=el.querySelector('.nys-skip span'),tm=setInterval(()=>{n--;if(sk)sk.textContent=n;if(n<=0)close()},1000),stopFx=nyFx(el.querySelector('.nys-cv'));
   function close(){clearInterval(tm);stopFx();if(!el.isConnected)return;el.classList.remove('on');el.classList.add('off');setTimeout(()=>{el.remove();if(needWelcome()&&!dlg.open)openWelcome(false)},450)}
-  el.addEventListener('click',e=>{if(e.target.closest('a[href]')){setTimeout(close,50);return}if(e.target.closest('[data-nybook]')){e.stopPropagation();close();setTimeout(()=>{setView('book');renderCustomer()},460);return}close()});
+  el.addEventListener('contextmenu',e=>e.preventDefault());el.addEventListener('dragstart',e=>e.preventDefault());el.addEventListener('click',e=>{if(e.target.closest('a[href]')){setTimeout(close,50);return}if(e.target.closest('[data-nybook]')){e.stopPropagation();close();setTimeout(()=>{setView('book');renderCustomer()},460);return}close()});
   document.addEventListener('keydown',function k(e){if(e.key==='Escape'){close();document.removeEventListener('keydown',k)}})}
 nySplash(/[?&]ny=1/.test(location.search));
 document.addEventListener('click',e=>{if(e.target.closest('[data-nysplash]')){nySplash(true);return}const t=e.target.closest('[data-nyopen],[data-nybook]');if(!t)return;
@@ -5632,6 +5636,8 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-holadd],[d
   if(t.hasAttribute('data-holadd')){const k=today();cfg.holidays.push({id:'h'+Date.now().toString(36),from:k,to:k,note:''});holSave();holRerender();return}
   const i=+t.dataset.holdel;cfg.holidays.splice(i,1);holSave();holRerender()});
 document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches&&e.target.matches('[data-holopen]')){e.preventDefault();openHol()}});
+document.addEventListener('contextmenu',e=>{if(e.target&&e.target.tagName==='IMG')e.preventDefault()});
+document.addEventListener('dragstart',e=>{if(e.target&&e.target.tagName==='IMG')e.preventDefault()});
 window.__appReady=1;
 </script>
 </body>

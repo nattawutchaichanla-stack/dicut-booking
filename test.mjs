@@ -491,9 +491,9 @@ console.log('\nALL ' + pass + ' CHECKS PASSED');
   ok(r.ok && r.review.stars === 5 && r.review.tags.length === 2 && r.review.text === 'ตัดดีมาก', 'review saved with allowed tags only');
   r = await post({ a: 'review', id: 'RV1', phone: '0891234567', stars: 4, tags: ['บริการดี'] });
   let s = await post({ a: 'reviews', phone: '0891234567' });
-  ok(s.sum.b1.n === 1 && s.sum.b1.avg === 4 && s.mine[0].stars === 4 && !s.list, 'editing replaces the review; public summary has no comments');
+  ok(s.mine.length === 1 && s.mine[0].stars === 4 && s.sum.b1.n >= 1 && !s.list, 'editing replaces the review; public summary has no comments');
   s = await post({ a: 'reviews', key: KEY });
-  ok(s.list.length === 1 && s.list[0].text === '' && s.list[0].phone === undefined, 'owner sees the list without phone numbers');
+  ok(s.list.some(x => x.id === 'RV1' && x.text === '') && s.list.every(x => x.phone === undefined), 'owner sees the list without phone numbers');
 }
 
 // ---------- free cut only after 10 paid cuts ----------

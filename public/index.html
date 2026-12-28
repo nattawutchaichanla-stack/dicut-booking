@@ -1846,6 +1846,25 @@ button.acctag.ask{background:var(--ink);color:#F2D676;cursor:pointer;font:inheri
 .hol-row .hol-n{grid-column:1/3}.hol-row .hol-x{grid-row:1/3;grid-column:3;align-self:center;padding:8px}
 .ny-hol{margin-top:6px;padding:10px 14px;border-radius:14px;background:rgba(255,210,63,.16);border:1px solid rgba(255,210,63,.5);font-size:.88rem;line-height:1.5}
 .ny-hol b{color:#ffd23f}
+.ny-splash{position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;overflow:hidden;color:#fff;text-align:center;padding:max(24px,env(safe-area-inset-top)) 22px max(24px,env(safe-area-inset-bottom));
+  background:radial-gradient(90% 60% at 80% 0%,#2f6bff 0,transparent 60%),radial-gradient(70% 50% at 10% 100%,rgba(255,210,63,.18),transparent 70%),linear-gradient(170deg,#030a2b 0%,#0a2a86 55%,#1f5fe0 100%);opacity:0;transition:opacity .45s ease}
+.ny-splash.on{opacity:1}.ny-splash.off{opacity:0;pointer-events:none}
+.nys-sky{position:absolute;inset:0;pointer-events:none}.nys-sky .ny-stars.s3{transform:translate(-23%,31%) scale(1.3);animation-delay:.8s}
+.ny-splash .ny-fw{width:6px;height:6px}
+.ny-splash .ny-fw.f1{left:12%;top:7%}.ny-splash .ny-fw.f2{right:12%;top:11%;animation-delay:.7s}.ny-splash .ny-fw.f3{left:10%;bottom:10%;animation-delay:1.4s}.ny-splash .ny-fw.f4{right:12%;bottom:7%;animation-delay:2.1s}.ny-splash .ny-fw.f5{left:50%;bottom:3%;animation-delay:1.1s}
+.ny-splash .ny-fw{transform-origin:center;scale:1.15}
+.nys-glow{position:absolute;left:50%;top:38%;width:120vmin;aspect-ratio:1;translate:-50% -50%;border-radius:50%;background:radial-gradient(circle,rgba(255,210,63,.2),transparent 60%)}
+.nys-in{position:relative;z-index:2;display:grid;gap:10px;justify-items:center;max-width:420px}
+.nys-brand{font:600 .9rem Urbanist,Prompt,sans-serif;letter-spacing:.08em;color:#ffd23f}
+.nys-hny{font-size:clamp(2.2rem,11vw,3.2rem);white-space:nowrap}
+.nys-year{font-family:Urbanist,sans-serif;font-weight:700;font-size:clamp(5.5rem,30vw,8.5rem);line-height:.9;letter-spacing:.02em;background:linear-gradient(180deg,#fff6c9,#ffd23f 55%,#e7a91a);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 6px 24px rgba(255,210,63,.45))}
+.ny-splash.on .nys-year{animation:nyspop .9s cubic-bezier(.2,1.3,.4,1) both}.ny-splash.on .nys-hny{animation:nysup .8s .15s ease-out both}.ny-splash.on .nys-in>*:not(.nys-year):not(.nys-hny){animation:nysup .7s .35s ease-out both}
+@keyframes nyspop{0%{transform:scale(.4);opacity:0}100%{transform:scale(1);opacity:1}}
+@keyframes nysup{0%{transform:translateY(14px);opacity:0}100%{transform:none;opacity:1}}
+.ny-splash .ny-in p,.nys-in p{margin:2px 0 0;max-width:32ch;line-height:1.55;color:rgba(255,255,255,.92)}
+.nys-go{margin-top:10px;min-width:220px;padding:15px 28px;border:0;border-radius:999px;background:#ffd23f;color:#0a2a86;font:600 1.05rem Prompt,sans-serif;box-shadow:0 10px 30px rgba(255,210,63,.35);cursor:pointer}
+.nys-skip{position:fixed;top:max(16px,env(safe-area-inset-top));right:16px;padding:7px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.4);background:rgba(255,255,255,.1);color:#fff;font:500 .85rem Prompt,sans-serif;cursor:pointer}
+@media (prefers-reduced-motion:reduce){.ny-splash.on .nys-year,.ny-splash.on .nys-hny,.ny-splash.on .nys-in>*{animation:none}}
 </style>
 
 
@@ -4731,7 +4750,7 @@ document.addEventListener('submit',e=>{if(e.target.id==='chatForm'){e.preventDef
 document.addEventListener('keydown',e=>{if(e.target.id==='chatText'&&e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();sendChat()}});
 dlg.addEventListener('close',()=>dlg.classList.remove('chatdlg'));
 updateHours(); renderAuth(); renderAdmin(); renderLineBtn(); lineEvents(true); if(BACKEND())lineConnect(false); pullMembers(); setTimeout(()=>{ensureJoined();pollCustChat();pollStaffChat()},2500);
-if(needWelcome())setTimeout(()=>{if(needWelcome()&&!dlg.open)openWelcome(false)},600);
+if(needWelcome()&&!nySplashWanted())setTimeout(()=>{if(needWelcome()&&!dlg.open&&!document.querySelector('.ny-splash'))openWelcome(false)},600);
 gfxInit().then(()=>{applyGfx();if(Object.keys(gfx).length){renderAdmin();renderMine()}else renderGfx();gfxPullServer()});
 syncIndicators(); indObs.observe(document.body,{childList:true,subtree:true});
 document.addEventListener('click',e=>{if(!isOwner())return;const t=e.target;
@@ -5406,7 +5425,21 @@ function openNY(){var y=nyYear();if(!y)return;
     <div class="actions"><button class="okb" data-nybook style="grid-column:1/-1">${ic('calendar',16)} จองคิวรับปีใหม่</button><button data-close style="grid-column:1/-1">ขอบคุณครับ</button></div>`)}
 function nyAutoShow(){try{if(!nyOn()||user||needWelcome()||dlg.open)return;var y=nyYear(),k='barber-ny';var seen='';try{seen=localStorage.getItem(k)||''}catch(_){}
   if(seen===String(y))return;try{localStorage.setItem(k,String(y))}catch(_){}openNY()}catch(_){}}
-setTimeout(nyAutoShow,1800);
+/* full-screen New Year insert when the app opens: once a day per phone, customers only */
+function nySplashWanted(){try{if(!nyYear()||(cfg.newyear&&cfg.newyear.on===false)||user)return false;var d=new Date(Date.now()+7*36e5).toISOString().slice(0,10),v='';try{v=localStorage.getItem('barber-nysplash')||''}catch(_){}return v!==d}catch(_){return false}}
+function nySplash(){if(!nySplashWanted()||document.querySelector('.ny-splash'))return;var y=nyYear(),d=new Date(Date.now()+7*36e5).toISOString().slice(0,10);try{localStorage.setItem('barber-nysplash',d)}catch(_){}
+  try{localStorage.setItem('barber-ny',String(y))}catch(_){}
+  var h=upHolidays()[0],el=document.createElement('div');el.className='ny-splash';el.setAttribute('role','dialog');el.setAttribute('aria-label','สวัสดีปีใหม่ '+y);
+  el.innerHTML=`<div class="nys-sky" aria-hidden="true"><i class="ny-stars"></i><i class="ny-stars s2"></i><i class="ny-stars s3"></i>${nyBurst('f1','#ffd23f')}${nyBurst('f2','#9cc4ff')}${nyBurst('f3','#fff3b0')}${nyBurst('f4','#ffd23f')}${nyBurst('f5','#cfe0ff')}<i class="nys-glow"></i></div>
+    <div class="nys-in"><span class="nys-brand">✦ ${esc(cfg.shopName||'DI-CUT')} ✦</span><span class="ny-hny nys-hny">Happy New Year</span><b class="nys-year">${y}</b><b class="ny-th">สวัสดีปีใหม่ ${y+543}</b>
+    <p>${esc(nyMsg())}</p>${h?`<div class="ny-hol">🗓 ร้านหยุด <b>${holRange(h)}</b>${h.note?' · '+esc(h.note):''}<br>เปิดตามปกติ ${thaiDate(holNext(h))}</div>`:''}
+    <button class="nys-go" type="button">เข้าสู่แอพ</button><button class="nys-skip" type="button" aria-label="ข้าม">ข้าม <span>6</span></button></div>`;
+  document.body.appendChild(el);requestAnimationFrame(()=>el.classList.add('on'));
+  var n=6,sk=el.querySelector('.nys-skip span'),tm=setInterval(()=>{n--;if(sk)sk.textContent=n;if(n<=0)close()},1000);
+  function close(){clearInterval(tm);if(!el.isConnected)return;el.classList.remove('on');el.classList.add('off');setTimeout(()=>{el.remove();if(needWelcome()&&!dlg.open)openWelcome(false)},450)}
+  el.querySelector('.nys-go').onclick=close;el.querySelector('.nys-skip').onclick=close;
+  document.addEventListener('keydown',function k(e){if(e.key==='Escape'){close();document.removeEventListener('keydown',k)}})}
+nySplash();
 document.addEventListener('click',e=>{const t=e.target.closest('[data-nyopen],[data-nybook]');if(!t)return;
   if(t.hasAttribute('data-nybook')){if(dlg.open)dlg.close();setView('book');renderCustomer();return}
   if(e.target.closest('[data-view]'))return;openNY()});

@@ -24,7 +24,7 @@
 <meta name="twitter:image" content="https://dicut-booking.vercel.app/og.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Urbanist:wght@300;400;500;600;700&family=Prompt:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Urbanist:wght@300;400;500;600;700&family=Prompt:wght@300;400;500;600&family=Playfair+Display:ital,wght@1,600&display=swap" rel="stylesheet">
 <style>/* =========================================================
    Design system — shadcn-style components, D1 poster CI
    primary = royal blue · accent = marker yellow · ink = black
@@ -1813,6 +1813,28 @@ button.acctag.ask{background:var(--ink);color:#F2D676;cursor:pointer;font:inheri
 .wc-tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;margin:10px 0 4px;border-radius:14px;background:var(--chip);border:1px solid var(--line)}
 .wc-tabs button{padding:9px 6px;border:0;border-radius:10px;background:transparent;color:var(--muted);font:inherit;font-weight:600;cursor:pointer}
 .wc-tabs button[aria-selected="true"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.12)}
+.ad.ad-ny{position:relative;overflow:hidden;background:radial-gradient(120% 90% at 85% 0%,#2f6bff 0,transparent 55%),linear-gradient(160deg,#040d33 0%,#0b2a86 55%,#1f5fe0 100%)!important;isolation:isolate}
+.ad.ad-ny .ad-body{position:relative;z-index:2}
+.ad.ad-ny .ad-kicker{color:#ffd23f;letter-spacing:.12em}
+.ny-hny{display:block;font-family:'Playfair Display',Georgia,serif;font-style:italic;font-weight:600;font-size:1.55rem;line-height:1.1;color:#fff;text-shadow:0 2px 14px rgba(120,170,255,.6);margin-top:4px}
+.ny-year{display:block;font-family:Urbanist,sans-serif;font-weight:700;font-size:3rem;line-height:1;letter-spacing:.04em;background:linear-gradient(180deg,#fff6c9,#ffd23f 55%,#e7a91a);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 10px rgba(255,210,63,.45))}
+.ny-sky{position:absolute;inset:0;z-index:1;pointer-events:none;overflow:hidden}
+.ny-stars{position:absolute;inset:0;background-image:radial-gradient(1.6px 1.6px at 12% 18%,#fff 50%,transparent 51%),radial-gradient(1.2px 1.2px at 32% 62%,#cfe0ff 50%,transparent 51%),radial-gradient(1.8px 1.8px at 58% 12%,#fff 50%,transparent 51%),radial-gradient(1.2px 1.2px at 72% 44%,#fff 50%,transparent 51%),radial-gradient(1.5px 1.5px at 88% 72%,#ffe9a0 50%,transparent 51%),radial-gradient(1.2px 1.2px at 46% 86%,#fff 50%,transparent 51%),radial-gradient(1.4px 1.4px at 94% 22%,#fff 50%,transparent 51%);animation:nytw 3.2s ease-in-out infinite}
+.ny-stars.s2{transform:translate(17%,9%) scale(1.1);animation-delay:1.6s;opacity:.7}
+@keyframes nytw{0%,100%{opacity:.35}50%{opacity:1}}
+.ny-fw{position:absolute;width:4px;height:4px;border-radius:50%;opacity:0;animation:nyfw 3s ease-out infinite}
+.ny-fw.f1{right:16%;top:24%}.ny-fw.f2{right:34%;top:12%;animation-delay:1s}.ny-fw.f3{right:8%;top:58%;animation-delay:2s}
+@keyframes nyfw{0%{transform:scale(.15);opacity:0}12%{opacity:1}70%{transform:scale(1.15);opacity:.9}100%{transform:scale(1.35) translateY(8px);opacity:0}}
+.ny-glow{position:absolute;right:-12%;bottom:-30%;width:70%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,rgba(255,210,63,.28),transparent 65%)}
+.ny-card{position:relative;overflow:hidden;border-radius:24px;margin:-4px 0 12px;min-height:340px;display:grid;place-items:center;text-align:center;padding:34px 22px;background:radial-gradient(120% 80% at 80% 0%,#2f6bff 0,transparent 55%),linear-gradient(170deg,#040d33 0%,#0b2a86 60%,#1f5fe0 100%);color:#fff;isolation:isolate}
+.ny-card .ny-fw.f1{right:14%;top:16%}.ny-card .ny-fw.f2{left:14%;right:auto;top:22%}.ny-card .ny-fw.f3{right:24%;top:auto;bottom:18%}
+.ny-in{position:relative;z-index:2;display:grid;gap:8px;justify-items:center}
+.ny-pill{display:inline-block;padding:3px 18px;border:1.5px solid rgba(255,255,255,.75);border-radius:999px;font:500 1rem Urbanist,sans-serif;letter-spacing:.08em}
+.ny-hny.big{font-size:clamp(1.7rem,8vw,2.2rem);white-space:nowrap}
+.ny-th{font-size:1.35rem;color:#ffd23f;font-weight:600}
+.ny-in p{margin:4px 0 0;max-width:30ch;line-height:1.55;color:rgba(255,255,255,.92);font-size:.95rem}
+.ny-in small{color:rgba(255,255,255,.75)}
+@media (prefers-reduced-motion:reduce){.ny-stars,.ny-fw{animation:none}.ny-fw{opacity:.8;transform:scale(1)}}
 </style>
 
 
@@ -2974,6 +2996,7 @@ function promoSlideHTML(p,preview){
 }
 function adSlides(){
   const out=[];
+  if(nyOn())out.push(nySlideHTML());
   liveNotices().forEach(n=>out.push(noticeSlideHTML(n)));
   if(tryonOn())out.push(tryonSlideHTML());
   livePkgs().forEach(k=>out.push(pkgSlideHTML(k)));
@@ -3076,7 +3099,7 @@ function loyAdminHTML(){
 function renderPromos(){
   if(!isOwner()){secPromos.innerHTML='';return}
   const used=id=>bookings.filter(b=>b.promoId===id&&b.status!=='cancelled');
-  let h=payAdminHTML()+loyAdminHTML()+refAdminHTML()+pkgAdminHTML()+tryonAdminHTML()+noticeAdminHTML()+`<h2 class="sech">โปรโมชั่นอื่น</h2><section class="step"><p class="hint" style="margin-bottom:10px">แบนเนอร์เรียงตามลำดับนี้ ใช้ลูกศรเพื่อสลับลำดับ</p><div class="plist">`;
+  let h=payAdminHTML()+loyAdminHTML()+refAdminHTML()+pkgAdminHTML()+nyAdminHTML()+tryonAdminHTML()+noticeAdminHTML()+`<h2 class="sech">โปรโมชั่นอื่น</h2><section class="step"><p class="hint" style="margin-bottom:10px">แบนเนอร์เรียงตามลำดับนี้ ใช้ลูกศรเพื่อสลับลำดับ</p><div class="plist">`;
   h+=cfg.promos.map(p=>{const u=used(p.id),tot=u.reduce((a,b)=>a+(b.discount||0),0);
     return `<div class="prow ${p.active?'':'off'}">${p.img?`<span class="pthumb" style="background-image:url('${p.img}')"></span>`:''}<div class="pinfo"><span class="pval">${promoLabel(p)}</span><b>${esc(p.title)}</b><small>${esc(promoCond(p))} · ${+p.limit>0?'จำกัด '+(+p.limit)+' สิทธิ์':'ไม่จำกัดสิทธิ์'}</small><small>ใช้แล้ว ${u.length} คิว · ลดไปรวม ${tot.toLocaleString()} ฿</small></div>
       <div class="pact"><button class="icon-btn" data-pmove="${p.id}|-1" aria-label="เลื่อนขึ้น" ${cfg.promos.indexOf(p)===0?'disabled':''}>↑</button><button class="icon-btn" data-pmove="${p.id}|1" aria-label="เลื่อนลง" ${cfg.promos.indexOf(p)===cfg.promos.length-1?'disabled':''}>↓</button><button class="ghost" data-ptoggle="${p.id}">${p.active?'ปิดโปร':'เปิดโปร'}</button><button class="ghost" data-pedit="${p.id}">แก้ไข</button></div></div>`}).join('')||'<p class="hint">ยังไม่มีโปรโมชั่น</p>';
@@ -5353,6 +5376,36 @@ function tryonAdminHTML(){const T=tryonCfg();
 document.addEventListener('change',e=>{if(!['toOn','toPer','toCap','toModel','toMode'].includes(e.target.id)||!isOwner())return;const T=tryonCfg();if(e.target.id==='toMode')T.mode=e.target.value;
   if(e.target.id==='toOn')T.on=e.target.checked;if(e.target.id==='toPer')T.perDay=Math.max(1,Math.min(20,Math.round(+e.target.value)||3));if(e.target.id==='toCap')T.daily=Math.max(1,Math.min(500,Math.round(+e.target.value)||40));if(e.target.id==='toModel')T.model=e.target.value;
   saveCfg();renderCustomer();toast('บันทึกแล้ว')});
+/* ---------- New Year greeting: festive slide + one popup per phone per season ---------- */
+function nyCfg(){return cfg.newyear||(cfg.newyear={})}
+function nyYear(){var d=new Date(Date.now()+7*36e5),m=d.getUTCMonth()+1,dd=d.getUTCDate(),y=d.getUTCFullYear();
+  if(m===12&&dd>=20)return y+1;if(m===1&&dd<=15)return y;return 0}
+function nyOn(){try{return nyYear()>0&&nyCfg().on!==false}catch(_){return false}}
+var NY_MSG='ขอบคุณที่ไว้ใจให้เราดูแลทรงผมตลอดปีที่ผ่านมา ขอให้ปีใหม่นี้หล่อ ปัง เฮง สุขภาพแข็งแรง และมีแต่เรื่องดี ๆ ตลอดปี';
+function nyMsg(){var m=String(nyCfg().msg||'').trim();return m||NY_MSG}
+function nyBurst(cls,c){var dots=[],n=14,r=34;for(var k=0;k<n;k++){var a=k/n*Math.PI*2;dots.push(Math.round(Math.cos(a)*r)+'px '+Math.round(Math.sin(a)*r)+'px 0 0 '+c)}
+  return '<i class="ny-fw '+cls+'" style="box-shadow:'+dots.join(',')+'"></i>'}
+function nyArt(){return '<div class="ny-sky" aria-hidden="true"><i class="ny-stars"></i><i class="ny-stars s2"></i>'+nyBurst('f1','#ffd23f')+nyBurst('f2','#9cc4ff')+nyBurst('f3','#fff3b0')+'<i class="ny-glow"></i></div>'}
+function nySlideHTML(){var y=nyYear();
+  return `<article class="ad ad-ny" data-nyopen tabindex="0" role="button" aria-label="สวัสดีปีใหม่ ${y}">${nyArt()}<div class="ad-body"><span class="ad-kicker">✦ ${esc(cfg.shopName||'DI-CUT')} ✦</span>
+    <span class="ny-hny">Happy New Year</span><b class="ny-year">${y}</b><p>สวัสดีปีใหม่ ${y+543} · ${esc(nyMsg()).slice(0,60)}</p><button class="ad-cta" data-view="book">จองคิวรับปีใหม่</button></div></article>`}
+function openNY(){var y=nyYear();if(!y)return;
+  showSheet(`<div class="ny-card">${nyArt()}<div class="ny-in"><span class="ny-pill">${y}</span><span class="ny-hny big">Happy New Year</span><b class="ny-th">สวัสดีปีใหม่ ${y+543}</b><p>${esc(nyMsg())}</p><small>— ทีมงาน ${esc(cfg.shopName||'DI-CUT')} ✂</small></div></div>
+    <div class="actions"><button class="okb" data-nybook style="grid-column:1/-1">${ic('calendar',16)} จองคิวรับปีใหม่</button><button data-close style="grid-column:1/-1">ขอบคุณครับ</button></div>`)}
+function nyAutoShow(){try{if(!nyOn()||user||needWelcome()||dlg.open)return;var y=nyYear(),k='barber-ny';var seen='';try{seen=localStorage.getItem(k)||''}catch(_){}
+  if(seen===String(y))return;try{localStorage.setItem(k,String(y))}catch(_){}openNY()}catch(_){}}
+setTimeout(nyAutoShow,1800);
+document.addEventListener('click',e=>{const t=e.target.closest('[data-nyopen],[data-nybook]');if(!t)return;
+  if(t.hasAttribute('data-nybook')){if(dlg.open)dlg.close();setView('book');renderCustomer();return}
+  if(e.target.closest('[data-view]'))return;openNY()});
+document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches&&e.target.matches('[data-nyopen]')){e.preventDefault();openNY()}});
+function nyAdminHTML(){const N=nyCfg(),y=nyYear()||(new Date().getFullYear()+1);
+  return `<h2 class="sech">ภาพต้อนรับปีใหม่</h2><section class="step"><label class="ckl"><input type="checkbox" id="nyOn" ${N.on!==false?'checked':''}> แสดงภาพสวัสดีปีใหม่ ${y} ในแอพ</label>
+    <p class="hint">ขึ้นอัตโนมัติช่วง 20 ธ.ค. – 15 ม.ค. เป็นการ์ดแรกในหน้าแรก และเด้งทักลูกค้าครั้งเดียวต่อเครื่อง</p>
+    <label>ข้อความอวยพร<textarea id="nyMsg" rows="3" maxlength="240" placeholder="${esc(NY_MSG)}">${esc(N.msg||'')}</textarea></label>
+    <button class="ghost" data-nyopen type="button" style="width:100%">ดูตัวอย่างภาพ</button></section>`}
+document.addEventListener('change',e=>{if(!['nyOn','nyMsg'].includes(e.target.id)||!isOwner())return;const N=nyCfg();
+  if(e.target.id==='nyOn')N.on=e.target.checked;else N.msg=e.target.value.trim().slice(0,240);saveCfg();renderCustomer();toast('บันทึกแล้ว')});
 window.__appReady=1;
 </script>
 </body>

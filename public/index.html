@@ -2012,6 +2012,8 @@ img{-webkit-touch-callout:none;-webkit-user-drag:none;user-drag:none}
 .bdsv em{font-style:normal;color:var(--muted);font-size:.8rem}
 .bdtags{display:flex;flex-wrap:wrap;gap:6px}.bdtags span{padding:6px 12px;border-radius:999px;background:rgba(31,95,224,.1);border:1px solid rgba(31,95,224,.3);font-size:.85rem}.bdtags b{color:#1f5fe0}
 .bdrv{margin-top:10px}
+.clrv{margin-top:6px;padding:12px;border-radius:16px;background:linear-gradient(135deg,rgba(255,210,63,.18),rgba(255,210,63,.05));border:1px solid rgba(224,168,0,.35)}
+.rvbig.sm button{font-size:2.2rem}
 </style>
 
 
@@ -4939,20 +4941,31 @@ function renderClaim(){const d=claimDraft;if(!d)return;const sv=svc(d.svc);
     <label>บริการ<select id="clSvc">${cfg.services.map(x=>`<option value="${x.id}" ${x.id===d.svc?'selected':''}>${esc(x.name)} · ${priceTag(x)}</option>`).join('')}</select></label>
     ${d.owner?`<label>วันที่มาตัด<input id="clDate" type="date" value="${esc(d.date)}" max="${today()}"></label>`:''}<div class="row"><span>ยอดที่จ่าย</span><b>${baht(sv.price)} ฿</b></div>
     <label class="upl clslip">${d.slip?'เปลี่ยนรูปสลิป':ic('image',18)+' เลือกรูปสลิป'}<input type="file" accept="image/*" id="clSlip"></label>
+    ${d.owner?'':`<div class="clrv"><p class="psub" style="margin:4px 0 0">ให้คะแนน${esc(rvBn(barber(d.barber).name||''))}ที่ตัดให้</p>
+      <div class="rvbig sm" role="radiogroup" aria-label="ความพึงพอใจ">${[1,2,3,4,5].map(n=>`<button type="button" role="radio" aria-checked="${n===(d.stars||0)}" class="${n<=(d.stars||0)?'on':''}" data-clstar="${n}" aria-label="${n} ดาว">★</button>`).join('')}</div>
+      <p class="rvlab">${d.stars?RV_LABEL[d.stars]:'แตะดาวเพื่อให้คะแนน'}</p>
+      <div class="rvtags">${rvTags().map(t=>`<button type="button" class="rvtag" aria-pressed="${(d.tags||[]).includes(t)}" data-cltag="${esc(t)}">${esc(t)}</button>`).join('')}</div>
+      <label class="rvtxt">ความคิดเห็น (ไม่บังคับ)<textarea id="clRvText" rows="2" maxlength="300" placeholder="เช่น ตัดตรงใจ ช่างใจดี">${esc(d.text||'')}</textarea></label></div>`}
     ${d.slip?`<img src="${esc(d.slip)}" class="slipthumb" alt="สลิปที่แนบ">`:''}<p class="err" id="clErr" hidden></p></div>
     <div class="actions"><button class="okb" id="clGo" style="grid-column:1/-1" ${d.slip?'':'aria-disabled="true"'}>${d.owner?'เพิ่ม 1 แต้ม':'ส่งให้ช่างยืนยัน'}</button><button data-close style="grid-column:1/-1">ยกเลิก</button></div>`)}
 document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
   if(t.id==='claimOpen'){openClaim();return}
   if(t.dataset.addpt!=null&&isOwner()){openClaim(true,t.dataset.addpt);return}
+  if(claimDraft&&(t.dataset.clbar||t.dataset.clstar||t.dataset.cltag)){const ta=document.getElementById('clRvText');if(ta)claimDraft.text=ta.value;const nm=document.getElementById('clName'),ph=document.getElementById('clPhone');if(nm)claimDraft.name=nm.value;if(ph)claimDraft.phone=ph.value;}
   if(t.dataset.clbar&&claimDraft){claimDraft.barber=t.dataset.clbar;renderClaim();return}
+  if(t.dataset.clstar&&claimDraft){claimDraft.stars=+t.dataset.clstar;renderClaim();return}
+  if(t.dataset.cltag&&claimDraft){const g=t.dataset.cltag,L2=claimDraft.tags=claimDraft.tags||[],i=L2.indexOf(g);if(i>=0)L2.splice(i,1);else L2.push(g);t.setAttribute('aria-pressed',i<0);return}
   if(t.id==='clGo'&&claimDraft){const d=claimDraft,err=document.getElementById('clErr'),f=m=>{err.textContent=m;err.hidden=false};
     d.name=(document.getElementById('clName').value||'').trim();d.phone=(document.getElementById('clPhone').value||'').trim();
     if(!d.name)return f('ใส่ชื่อเล่น');if(phoneKey(d.phone).length<9)return f('ใส่เบอร์โทรให้ครบ เบอร์นี้ใช้สะสมแต้ม');if(!d.slip)return f('แนบรูปสลิปก่อน');
+    if(!d.owner){const ta=document.getElementById('clRvText');if(ta)d.text=ta.value;if(backendOn()&&!d.stars)return f('ให้คะแนนช่างก่อนส่ง (แตะดาว 1–5)')}
     if(d.owner){if(!isOwner())return;const dt=(document.getElementById('clDate')||{}).value||today();if(dt>today())return f('วันที่ต้องไม่เกินวันนี้');
       const sv=svc(d.svc),dur=sv.min||30,b={id:code(),manualPoint:true,addedBy:user.name||'เจ้าของร้าน',status:'done',date:dt,start:dt===today()?Math.max(0,nowMin()-dur):720,dur,doneAt:(dt===today()?Math.max(0,nowMin()-dur):720)+dur,barberId:d.barber,serviceId:d.svc,services:[d.svc],name:d.name,phone:d.phone,note:'เจ้าของร้านเพิ่มแต้ม (แนบสลิป)',pay:{status:'paid',amount:sv.price,slip:d.slip,paidAt:Date.now()},createdAt:Date.now()};
       bookings.push(b);save();upsertCustomer(b.name,b.phone);claimDraft=null;dlg.close();renderAdmin();if(typeof renderCustomers==='function')renderCustomers();const L=loyState(b.phone);toast('เพิ่ม 1 แต้มให้ '+b.name+' แล้ว'+(L&&L.need?' · ตอนนี้ '+L.stamps+'/'+L.need:''));return}
     const sv=svc(d.svc),dur=sv.min||30,b={id:code(),claim:true,status:'claim',date:today(),start:Math.max(0,nowMin()-dur),dur,barberId:d.barber,serviceId:d.svc,services:[d.svc],name:d.name,phone:d.phone,note:'ตัดหน้าร้าน แนบสลิปขอรับแต้ม',pay:{status:'review',amount:sv.price,slip:d.slip,sentAt:Date.now()}};
-    bookings.push(b);save();upsertCustomer(b.name,b.phone);claimDraft=null;dlg.close();myLookup={k:phoneKey(b.phone)};renderMyOut();renderAdmin();toast('ส่งสลิปให้ช่างแล้ว รอยืนยัน แต้มจะเข้าเอง');return}
+    if(d.stars)b.pendingReview={stars:d.stars,tags:(d.tags||[]).slice(),text:String(d.text||'').trim().slice(0,300)};
+    if(d.stars){try{RV=RV||{sum:{},mine:{}};RV.mine=RV.mine||{};RV.mine[b.id]={id:b.id,stars:d.stars,tags:(d.tags||[]).slice(),text:d.text||'',at:Date.now()}}catch(_){}}
+    bookings.push(b);save();upsertCustomer(b.name,b.phone);claimDraft=null;dlg.close();myLookup={k:phoneKey(b.phone)};renderMyOut();renderAdmin();toast('ส่งสลิปให้ช่างแล้ว'+(d.stars?' ขอบคุณสำหรับคะแนน ⭐':'')+' รอยืนยัน แต้มจะเข้าเอง');return}
   const ok=t.dataset.claimok,no=t.dataset.claimno;if(!ok&&!no)return;const b=bookings.find(x=>x.id===(ok||no));if(!b||b.status!=='claim'||!user||user.id!==b.barberId)return;
   if(ok){b.status='done';b.doneAt=b.start+(b.dur||30);b.pay=Object.assign({},b.pay,{status:'paid',paidAt:Date.now()});toast('ยืนยันแล้ว '+b.name+' ได้ 1 แต้ม')}
   else{if(!confirm('แจ้งว่าสลิปไม่ถูกต้อง?'))return;b.status='cancelled';b.claimRejected=true;toast('แจ้งลูกค้าแล้ว')}

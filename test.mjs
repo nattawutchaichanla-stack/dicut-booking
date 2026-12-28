@@ -510,4 +510,11 @@ console.log('\nALL ' + pass + ' CHECKS PASSED');
   r = await post({ a: 'create', booking: mk('FREEA3') }).catch(e => ({ ok: false }));
   ok(!r.ok, 'the free cut can be used only once per 10 paid');
 }
+
+// ---------- walk-in rates the barber while claiming a point ----------
+{
+  const r = await post({ a: 'create', booking: { id: 'CLRV1', claim: true, date: '2020-01-01', start: 1, dur: 30, barberId: 'b2', serviceId: 'cut', services: ['cut'], name: 'หน้าร้าน', phone: '0877001100', status: 'done', pay: { status: 'paid', amount: 150, slip: 'data:image/png;base64,iVBORw0KGgo=' }, pendingReview: { stars: 5, tags: ['พูดจาเพราะ'], text: 'ดีมาก' } } });
+  const s = await post({ a: 'reviews', key: KEY });
+  ok(r.ok && s.list.some(x => x.id === 'CLRV1' && x.stars === 5 && x.tags[0] === 'พูดจาเพราะ') && !(await db.getBooking('CLRV1')).pendingReview, 'claim with stars saves the review for that barber');
+}
 console.log('\n' + pass + ' checks passed');

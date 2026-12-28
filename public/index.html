@@ -1862,6 +1862,19 @@ button.acctag.ask{background:var(--ink);color:#F2D676;cursor:pointer;font:inheri
 @keyframes nyspop{0%{transform:scale(.4);opacity:0}100%{transform:scale(1);opacity:1}}
 @keyframes nysup{0%{transform:translateY(14px);opacity:0}100%{transform:none;opacity:1}}
 .ny-splash .ny-in p,.nys-in p{margin:2px 0 0;max-width:32ch;line-height:1.55;color:rgba(255,255,255,.92)}
+.nys-cv{position:absolute;inset:0;width:100%;height:100%;z-index:3;pointer-events:none}
+.nys-pw{position:relative;border-radius:22px;overflow:hidden;box-shadow:0 18px 50px rgba(0,0,0,.45),0 0 0 2px rgba(255,210,63,.55);width:min(100%,46vh,420px)}
+.nys-pw .nys-poster{width:100%;box-shadow:none;border-radius:0;animation:nyskb 9s ease-out both}
+@keyframes nyskb{0%{transform:scale(1.14) translateY(2%)}100%{transform:scale(1)}}
+.nys-shine{position:absolute;inset:0;background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.55) 48%,rgba(255,236,170,.35) 52%,transparent 65%);transform:translateX(-120%);animation:nyshine 2.6s 1s ease-in-out infinite;mix-blend-mode:screen}
+@keyframes nyshine{0%{transform:translateX(-120%)}55%,100%{transform:translateX(120%)}}
+.ny-splash.on .nys-pw{animation:nyspop .9s cubic-bezier(.2,1.25,.4,1) both}
+.nys-bar{position:fixed;left:0;right:0;bottom:0;height:4px;background:rgba(255,255,255,.15)}.nys-bar b{display:block;height:100%;width:100%;background:#ffd23f;transform-origin:left;animation:nysbar 7s linear both}
+@keyframes nysbar{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.ny-splash.on .nys-in>p,.ny-splash.on .nys-in>.ny-hol,.ny-splash.on .nys-go{animation:nysup .7s .5s ease-out both}
+.ny-splash.on .nys-go{animation:nysup .7s .7s ease-out both,nysbeat 1.6s 1.6s ease-in-out infinite}
+@keyframes nysbeat{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
+@media (prefers-reduced-motion:reduce){.nys-pw .nys-poster,.nys-shine,.nys-go{animation:none!important}}
 .nys-poster{display:block;width:min(100%,46vh,420px);aspect-ratio:4/5;object-fit:cover;border-radius:22px;box-shadow:0 18px 50px rgba(0,0,0,.45),0 0 0 2px rgba(255,210,63,.55)}
 .ny-splash.on .nys-poster{animation:nyspop .8s cubic-bezier(.2,1.2,.4,1) both}
 .ny-card-img{padding:18px 16px 22px}.ny-card-img .nys-poster{width:100%;max-width:380px;border-radius:18px}
@@ -5430,17 +5443,35 @@ function openNY(){var y=nyYear();if(!y)return;
 function nyAutoShow(){try{if(!nyOn()||user||needWelcome()||dlg.open)return;var y=nyYear(),k='barber-ny';var seen='';try{seen=localStorage.getItem(k)||''}catch(_){}
   if(seen===String(y))return;try{localStorage.setItem(k,String(y))}catch(_){}openNY()}catch(_){}}
 /* full-screen New Year insert when the app opens: once a day per phone, customers only */
-function nySplashWanted(){try{if(!nyYear()||(cfg.newyear&&cfg.newyear.on===false)||user)return false;var d=new Date(Date.now()+7*36e5).toISOString().slice(0,10),v='';try{v=localStorage.getItem('barber-nysplash')||''}catch(_){}return v!==d}catch(_){return false}}
-function nySplash(force){if((!force&&!nySplashWanted())||!nyYear()||document.querySelector('.ny-splash'))return;var y=nyYear(),d=new Date(Date.now()+7*36e5).toISOString().slice(0,10);try{localStorage.setItem('barber-nysplash',d)}catch(_){}
+function nySplashWanted(){try{if(!nyYear()||(cfg.newyear&&cfg.newyear.on===false)||(user&&!(cfg.newyear&&cfg.newyear.staff)))return false;var v='';try{v=sessionStorage.getItem('barber-nysplash')||''}catch(_){}return v!=='1'}catch(_){return false}}
+/* motion layer: rockets that burst into sparks + falling gold/silver confetti, on one canvas */
+function nyFx(cv){var stop=false;if(!cv||!cv.getContext)return function(){};var rm=false;try{rm=matchMedia('(prefers-reduced-motion: reduce)').matches}catch(_){}
+  var x=cv.getContext('2d'),W=0,H=0,dpr=Math.min(2,window.devicePixelRatio||1),P=[],R=[],C=[],t0=performance.now(),last=t0,nextR=t0+200;
+  function size(){W=cv.clientWidth;H=cv.clientHeight;cv.width=W*dpr;cv.height=H*dpr;x.setTransform(dpr,0,0,dpr,0,0)}size();window.addEventListener('resize',size);
+  var cols=['#ffd23f','#fff3b0','#9cc4ff','#ffffff','#ffb84a','#cfe0ff'];
+  for(var i=0;i<(rm?0:70);i++)C.push({x:Math.random()*W,y:Math.random()*-H,w:4+Math.random()*5,h:7+Math.random()*7,vy:40+Math.random()*70,vx:-15+Math.random()*30,r:Math.random()*6,vr:-3+Math.random()*6,c:cols[i%4===0?2:i%3===0?3:i%2?0:4]});
+  function rocket(){R.push({x:W*(.15+Math.random()*.7),y:H+10,vx:-30+Math.random()*60,vy:-(H*.9+Math.random()*H*.35),ty:H*(.12+Math.random()*.3),c:cols[Math.floor(Math.random()*cols.length)]})}
+  function burst(r){var n=46+Math.floor(Math.random()*20),sp=110+Math.random()*90;for(var k=0;k<n;k++){var a=k/n*Math.PI*2+Math.random()*.2,v=sp*(.55+Math.random()*.6);P.push({x:r.x,y:r.y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:1,c:Math.random()<.25?'#ffffff':r.c})}}
+  function frame(now){if(stop)return;var dt=Math.min(.05,(now-last)/1000);last=now;x.clearRect(0,0,W,H);
+    if(!rm&&now>nextR){rocket();if(Math.random()<.45)rocket();nextR=now+650+Math.random()*700}
+    x.globalCompositeOperation='lighter';
+    for(var i=R.length-1;i>=0;i--){var r=R[i];r.vy+=H*.55*dt;r.x+=r.vx*dt;r.y+=r.vy*dt;x.fillStyle=r.c;x.beginPath();x.arc(r.x,r.y,2.2,0,7);x.fill();x.fillStyle='rgba(255,220,120,.35)';x.beginPath();x.arc(r.x-r.vx*.02,r.y-r.vy*.02,1.6,0,7);x.fill();if(r.vy>=-40||r.y<=r.ty){burst(r);R.splice(i,1)}}
+    for(var j=P.length-1;j>=0;j--){var q=P[j];q.vx*=.985;q.vy=q.vy*.985+60*dt;q.x+=q.vx*dt;q.y+=q.vy*dt;q.life-=dt*.75;if(q.life<=0){P.splice(j,1);continue}x.globalAlpha=Math.max(0,q.life);x.fillStyle=q.c;x.beginPath();x.arc(q.x,q.y,1.9,0,7);x.fill()}
+    x.globalAlpha=1;x.globalCompositeOperation='source-over';
+    for(var k=0;k<C.length;k++){var c=C[k];c.y+=c.vy*dt;c.x+=c.vx*dt+Math.sin(now/600+k)*.4;c.r+=c.vr*dt;if(c.y>H+20){c.y=-20;c.x=Math.random()*W}
+      x.save();x.translate(c.x,c.y);x.rotate(c.r);x.scale(1,Math.abs(Math.cos(now/300+k)));x.fillStyle=c.c;x.globalAlpha=.9;x.fillRect(-c.w/2,-c.h/2,c.w,c.h);x.restore()}
+    requestAnimationFrame(frame)}
+  requestAnimationFrame(frame);return function(){stop=true;window.removeEventListener('resize',size)}}
+function nySplash(force){if((!force&&!nySplashWanted())||!nyYear()||document.querySelector('.ny-splash'))return;var y=nyYear();try{sessionStorage.setItem('barber-nysplash','1')}catch(_){}
   try{localStorage.setItem('barber-ny',String(y))}catch(_){}
   var h=upHolidays()[0],el=document.createElement('div');el.className='ny-splash';el.setAttribute('role','dialog');el.setAttribute('aria-label','สวัสดีปีใหม่ '+y);
   el.innerHTML=`<div class="nys-sky" aria-hidden="true"><i class="ny-stars"></i><i class="ny-stars s2"></i><i class="ny-stars s3"></i>${nyBurst('f1','#ffd23f')}${nyBurst('f2','#9cc4ff')}${nyBurst('f3','#fff3b0')}${nyBurst('f4','#ffd23f')}${nyBurst('f5','#cfe0ff')}<i class="nys-glow"></i></div>
-    <div class="nys-in"><img class="nys-poster" src="${NY_POSTER}" alt="สวัสดีปีใหม่ ${y} จาก ${esc(cfg.shopName||'DI-CUT')}">
+    <canvas class="nys-cv" aria-hidden="true"></canvas><div class="nys-in"><div class="nys-pw"><img class="nys-poster" src="${NY_POSTER}" alt="สวัสดีปีใหม่ ${y} จาก ${esc(cfg.shopName||'DI-CUT')}"><i class="nys-shine"></i></div>
     <p>${esc(nyMsg())}</p>${h?`<div class="ny-hol">🗓 ร้านหยุด <b>${holRange(h)}</b>${h.note?' · '+esc(h.note):''}<br>เปิดตามปกติ ${thaiDate(holNext(h))}</div>`:''}
-    <button class="nys-go" type="button">เข้าสู่แอพ</button><button class="nys-skip" type="button" aria-label="ข้าม">ข้าม <span>6</span></button></div>`;
+    <button class="nys-go" type="button">เข้าสู่แอพ</button><button class="nys-skip" type="button" aria-label="ข้าม">ข้าม <span>7</span></button></div><i class="nys-bar"><b></b></i>`;
   document.body.appendChild(el);requestAnimationFrame(()=>el.classList.add('on'));
-  var n=6,sk=el.querySelector('.nys-skip span'),tm=setInterval(()=>{n--;if(sk)sk.textContent=n;if(n<=0)close()},1000);
-  function close(){clearInterval(tm);if(!el.isConnected)return;el.classList.remove('on');el.classList.add('off');setTimeout(()=>{el.remove();if(needWelcome()&&!dlg.open)openWelcome(false)},450)}
+  var n=7,sk=el.querySelector('.nys-skip span'),tm=setInterval(()=>{n--;if(sk)sk.textContent=n;if(n<=0)close()},1000),stopFx=nyFx(el.querySelector('.nys-cv'));
+  function close(){clearInterval(tm);stopFx();if(!el.isConnected)return;el.classList.remove('on');el.classList.add('off');setTimeout(()=>{el.remove();if(needWelcome()&&!dlg.open)openWelcome(false)},450)}
   el.querySelector('.nys-go').onclick=close;el.querySelector('.nys-skip').onclick=close;
   document.addEventListener('keydown',function k(e){if(e.key==='Escape'){close();document.removeEventListener('keydown',k)}})}
 nySplash(/[?&]ny=1/.test(location.search));
@@ -5451,10 +5482,11 @@ document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.tar
 function nyAdminHTML(){const N=nyCfg(),y=nyYear()||(new Date().getFullYear()+1);
   return `<h2 class="sech">ภาพต้อนรับปีใหม่</h2><section class="step"><label class="ckl"><input type="checkbox" id="nyOn" ${N.on!==false?'checked':''}> แสดงภาพสวัสดีปีใหม่ ${y} ในแอพ</label>
     <p class="hint">ขึ้นอัตโนมัติช่วง 20 ธ.ค. – 15 ม.ค. เป็นการ์ดแรกในหน้าแรก และเด้งทักลูกค้าครั้งเดียวต่อเครื่อง</p>
+    <label class="ckl"><input type="checkbox" id="nyStaff" ${N.staff?'checked':''}> ให้เจ้าของร้านและช่างเห็นหน้าเปิดแอพด้วย</label>
     <label>ข้อความอวยพร<textarea id="nyMsg" rows="3" maxlength="240" placeholder="${esc(NY_MSG)}">${esc(N.msg||'')}</textarea></label>
-    <div class="two" style="margin-top:6px"><button class="ghost" data-nyopen type="button">ดูการ์ดปีใหม่</button><button class="primary" data-nysplash type="button">ดูหน้าเปิดแอพ</button></div><p class="hint">หน้าเปิดแอพขึ้นให้ลูกค้าวันละครั้งต่อเครื่อง เจ้าของร้านและช่างที่เข้าระบบอยู่จะไม่เห็น กดปุ่มนี้เพื่อดูตัวอย่าง</p></section>`}
-document.addEventListener('change',e=>{if(!['nyOn','nyMsg'].includes(e.target.id)||!isOwner())return;const N=nyCfg();
-  if(e.target.id==='nyOn')N.on=e.target.checked;else N.msg=e.target.value.trim().slice(0,240);saveCfg();renderCustomer();toast('บันทึกแล้ว')});
+    <div class="two" style="margin-top:6px"><button class="ghost" data-nyopen type="button">ดูการ์ดปีใหม่</button><button class="primary" data-nysplash type="button">ดูหน้าเปิดแอพ</button></div><p class="hint">หน้าเปิดแอพขึ้นทุกครั้งที่เปิดแอพ กดปุ่มนี้เพื่อดูตัวอย่าง</p></section>`}
+document.addEventListener('change',e=>{if(!['nyOn','nyMsg','nyStaff'].includes(e.target.id)||!isOwner())return;const N=nyCfg();
+  if(e.target.id==='nyStaff')N.staff=e.target.checked;else if(e.target.id==='nyOn')N.on=e.target.checked;else N.msg=e.target.value.trim().slice(0,240);saveCfg();renderCustomer();toast('บันทึกแล้ว')});
 /* ---------- shop holidays: whole shop closed on a date range (no barber works, booking closed) ---------- */
 function holDefault(){return [{id:'h2027ny',from:'2026-12-30',to:'2027-01-03',note:'หยุดเทศกาลปีใหม่'}]}
 function holidays(){try{var L=cfg.holidays;if(!Array.isArray(L)){L=holDefault();cfg.holidays=L}return L.filter(function(h){return h&&h.from&&h.to&&h.from<=h.to})}catch(_){return []}}

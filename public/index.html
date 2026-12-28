@@ -1997,6 +1997,21 @@ img{-webkit-touch-callout:none;-webkit-user-drag:none;user-drag:none}
 .stamps span small{font-size:.62rem;opacity:.55;font-weight:600}
 .stamps .gift{border-style:dashed}.stamps .gift.ready{animation:loyready 1.6s ease-in-out infinite}
 @keyframes loyready{0%,100%{transform:scale(1)}50%{transform:scale(1.12)}}
+.bdash .bdh{display:flex;gap:12px;align-items:center}.bdh b{display:block;font-size:1.1rem}.bdh small{color:var(--muted)}
+.bdtabs{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:4px;margin:12px 0;border-radius:12px;background:var(--chip);border:1px solid var(--line)}
+.bdtabs button{padding:8px;border:0;border-radius:9px;background:none;color:var(--muted);font:inherit;font-weight:600;cursor:pointer}.bdtabs button[aria-selected="true"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.12)}
+.bdk{display:grid;grid-template-columns:1fr 1fr;gap:8px}.bdk>div{padding:12px;border-radius:14px;background:var(--chip);border:1px solid var(--line)}
+.bdk small{display:block;color:var(--muted);font-size:.78rem}.bdk b{font:700 1.6rem Urbanist,Prompt,sans-serif}.bdk b i{font-style:normal;font-size:.85rem;font-weight:500;color:var(--muted)}.bdk .bdsub{margin-top:-2px}
+.bdt{margin:16px 0 6px;font-weight:600;font-size:.9rem}
+.bdbars{display:grid;grid-template-columns:repeat(14,1fr);gap:4px;height:110px;align-items:end;margin-top:16px}
+.bdbars span{position:relative;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%}
+.bdbars i{display:block;width:100%;min-height:2px;border-radius:5px 5px 2px 2px;background:linear-gradient(180deg,#1f5fe0,#3d7bff)}
+.bdbars em{position:absolute;top:-14px;font-style:normal;font-size:.62rem;color:var(--muted)}.bdbars small{font-size:.62rem;color:var(--muted);margin-top:3px}
+.bdsv{list-style:none;margin:0;padding:0;display:grid;gap:8px}.bdsv li{display:grid;grid-template-columns:1fr auto;gap:2px 8px;font-size:.88rem}
+.bdsv li i{grid-column:1/-1;height:8px;border-radius:99px;background:var(--chip);overflow:hidden}.bdsv li i b{display:block;height:100%;border-radius:99px;background:#ffd23f}
+.bdsv em{font-style:normal;color:var(--muted);font-size:.8rem}
+.bdtags{display:flex;flex-wrap:wrap;gap:6px}.bdtags span{padding:6px 12px;border-radius:999px;background:rgba(31,95,224,.1);border:1px solid rgba(31,95,224,.3);font-size:.85rem}.bdtags b{color:#1f5fe0}
+.bdrv{margin-top:10px}
 </style>
 
 
@@ -3411,7 +3426,7 @@ function barberCard(b){
   if(lv.cls==='free'&&(isOwner()||user?.id===b.id)){o.add=`data-walkfor="${b.id}"`;o.addLabel='รับลูกค้า walk-in'}
   return ccard(o);
 }
-function renderToday(){secToday.innerHTML=todayHTML()}
+function renderToday(){secToday.innerHTML=(user&&user.role==='barber'&&user.id?bdashHTML(user.id):'')+todayHTML()}
 function renderTimeline(){const live=adminDate===today();secTimeline.innerHTML=`<h2 class="sech">${live?'ตารางคิววันนี้ <span class="livebadge">สด</span><span class="upd">อัปเดต <span data-clock></span></span>':'ตารางคิว '+thaiDate(adminDate)}</h2>`+queueHTML();tick()}
 function renderSettings(){if(!isOwner()){secSettings.innerHTML='';return}secSettings.innerHTML=`<details class="step" id="setDet" ${settingsOpen?'open':''}><summary>ตั้งเวลาทำงาน ช่าง และบริการ</summary>${settingsHTML()}</details>`}
 let settingsOpen=false;
@@ -3825,7 +3840,7 @@ function openBarberProfile(id,edit=false){
     if(sk.length)h+=`<div class="tags">${sk.map(x=>`<span>${esc(x)}</span>`).join('')}</div>`;
     h+=`<div class="pstats"><div><b>${todayN}</b>คิววันนี้</div><div><b>${done.length}</b>ตัดเสร็จทั้งหมด</div><div><b>${Object.values(per).filter(n=>n>=2).length}</b>ลูกค้าประจำ</div></div>`;
     h+=`<p class="psub">วันเข้างาน · ${fmt(winStart(b))}–${fmt(winEnd(b))}</p><div class="wdays">${DAY.map((n,i)=>`<span class="${b.days.includes(i)?'on':''}">${n}</span>`).join('')}</div>`;
-    h+=`<div class="actions"><button class="okb" data-bookwith="${b.id}" style="grid-column:1/-1">จองคิวกับ${esc(b.name)}</button>${canEditBarber(id)?`<button data-bedit="${b.id}" style="grid-column:1/-1">แก้ไขโปรไฟล์</button>`:''}<button data-close style="grid-column:1/-1">ปิด</button></div>`;
+    h+=`<div class="actions"><button class="okb" data-bookwith="${b.id}" style="grid-column:1/-1">จองคิวกับ${esc(b.name)}</button>${canEditBarber(id)?`<button class="ghost" data-bdash="${b.id}" style="grid-column:1/-1">${ic('zap',16)} แดชบอร์ดช่าง</button><button data-bedit="${b.id}" style="grid-column:1/-1">แก้ไขโปรไฟล์</button>`:''}<button data-close style="grid-column:1/-1">ปิด</button></div>`;
   }else{
     h+=`<div class="form"><div class="uplrow"><label class="upl">${b.photo?'เปลี่ยนรูป':'เพิ่มรูป'}<input type="file" accept="image/*" data-photo="b:${b.id}"></label>${b.photo?`<button class="ghost" data-rmphoto="b:${b.id}">ลบรูป</button>`:''}</div>
       <label>ประสบการณ์ (ปี)<input id="peYears" type="number" min="0" max="60" value="${esc(b.years??'')}"></label>
@@ -5717,9 +5732,38 @@ function rvAdminLoad(){const el=document.getElementById('rvAdm');if(!el||!backen
     if(!list.length){el2.innerHTML='<p class="hint">ยังไม่มีคะแนน ลูกค้าจะได้รับคำขอให้คะแนนหลังตัดเสร็จ</p>';return}
     el2.innerHTML=cfg.barbers.map(b=>{const s=(r.sum||{})[b.id];if(!s)return `<div class="rvb"><div class="rvbh">${avatar(b.name,b.photo,'sm')}<b>${esc(b.name)}</b><small>ยังไม่มีคะแนน</small></div></div>`;
       const top=Object.entries(s.tags).sort((a,b2)=>b2[1]-a[1]).slice(0,4);
-      return `<div class="rvb"><div class="rvbh">${avatar(b.name,b.photo,'sm')}<b>${esc(b.name)}</b>${rvStars(s.avg,'sm')}<span class="rvavg">${s.avg.toFixed(1)}</span><small>${s.n} รีวิว</small></div>${top.length?`<div class="rvtops">${top.map(([t,n])=>`<span>${esc(t)} <b>${n}</b></span>`).join('')}</div>`:''}</div>`}).join('')
+      return `<div class="rvb"><div class="rvbh">${avatar(b.name,b.photo,'sm')}<b>${esc(b.name)}</b>${rvStars(s.avg,'sm')}<button type="button" class="linkbtn" data-bdash="${b.id}" style="margin-left:auto">แดชบอร์ด →</button><span class="rvavg">${s.avg.toFixed(1)}</span><small>${s.n} รีวิว</small></div>${top.length?`<div class="rvtops">${top.map(([t,n])=>`<span>${esc(t)} <b>${n}</b></span>`).join('')}</div>`:''}</div>`}).join('')
       +`<p class="psub" style="margin:14px 0 6px">ความคิดเห็นล่าสุด</p><ul class="rvlist">${list.slice(0,30).map(x=>`<li><div>${rvStars(x.stars,'sm')}<small>${esc(barber(x.barberId).name)} · ${thaiDate(x.date)} · ${esc(x.name||'ลูกค้า')}</small></div>${x.tags.length?`<p class="rvtl">${x.tags.map(esc).join(' · ')}</p>`:''}${x.text?`<p>“${esc(x.text)}”</p>`:''}</li>`).join('')}</ul>`;
   }).catch(()=>{const el2=document.getElementById('rvAdm');if(el2)el2.innerHTML='<p class="hint">โหลดคะแนนไม่สำเร็จ</p>'})}
+/* ---------- barber's own dashboard: cuts, services, sales, what customers praise ---------- */
+var bdP=null,RVS=null,RVSload=false;
+function bdashPeriod(){return bdP||'month'}
+function bdashLoadRv(){if(RVSload||!backendOn())return;RVSload=true;var k=L().key;if(!k){RVSload=false;return}
+  api({a:'reviews',key:k}).then(r=>{if(r&&r.ok){RVS=r.list||[];try{renderToday()}catch(_){}var sh=document.getElementById('bdSheet');if(sh&&sh.dataset.id)openBarberDash(sh.dataset.id)}}).catch(()=>{}).finally(()=>{setTimeout(()=>{RVSload=false},60000)})}
+function bdashHTML(id,inSheet){const b=barber(id);if(!b||!b.name)return '';if(!RVS)bdashLoadRv();
+  const P=bdashPeriod(),t=today(),mon=t.slice(0,7);
+  const all=bookings.filter(x=>x.barberId===id&&x.status==='done');
+  const inP=x=>P==='day'?x.date===t:P==='month'?x.date.slice(0,7)===mon:true;
+  const L2=all.filter(inP),sales=L2.reduce((a,x)=>a+bPrice(x),0),cust=new Set(L2.map(x=>{const k=phoneKey(x.phone);return k.length>=9?k:'n:'+(x.name||x.id)})).size;
+  const sv={};L2.forEach(x=>bIds(x).forEach(i=>{const k=i;sv[k]=sv[k]||{n:0,amt:0};sv[k].n++;}));L2.forEach(x=>{const ids=bIds(x);const per=bPrice(x)/Math.max(1,ids.length);ids.forEach(i=>sv[i].amt+=per)});
+  const svl=Object.entries(sv).sort((a,c)=>c[1].n-a[1].n),svMax=Math.max(1,...svl.map(e=>e[1].n));
+  const days=[];for(let i=13;i>=0;i--){const d=new Date(fromKey(t));d.setDate(d.getDate()-i);const k=dkey(d);const xs=all.filter(x=>x.date===k);days.push({k,n:xs.length,amt:xs.reduce((a,x)=>a+bPrice(x),0)})}
+  const dMax=Math.max(1,...days.map(d=>d.n));
+  const rv=(RVS||[]).filter(r=>r.barberId===id),avg=rv.length?rv.reduce((a,r)=>a+r.stars,0)/rv.length:0,tg={};rv.forEach(r=>r.tags.forEach(g=>tg[g]=(tg[g]||0)+1));
+  const tgl=Object.entries(tg).sort((a,c)=>c[1]-a[1]);
+  const lbl={day:'วันนี้',month:'เดือนนี้',all:'ทั้งหมด'}[P];
+  return `<${inSheet?'div':'section'} class="${inSheet?'':'step '}bdash"><div class="bdh">${avatar(b.name,b.photo,'lg')}<div><b>${inSheet?esc(b.name):'แดชบอร์ดของฉัน'}</b><small>${inSheet?'แดชบอร์ดช่าง':esc(b.name)} · ตัดไปแล้วทั้งหมด ${all.length} หัว</small></div></div>
+    <div class="bdtabs" role="tablist">${[['day','วันนี้'],['month','เดือนนี้'],['all','ทั้งหมด']].map(([k,n])=>`<button type="button" role="tab" aria-selected="${P===k}" data-bdp="${k}" data-bdid="${id}">${n}</button>`).join('')}</div>
+    <div class="bdk"><div><small>ตัดไปแล้ว${lbl}</small><b>${L2.length}<i> หัว</i></b></div><div><small>ยอดตัด${lbl}</small><b>${baht(Math.round(sales))}<i> ฿</i></b></div><div><small>ลูกค้า</small><b>${cust}<i> คน</i></b></div><div><small>คะแนนเฉลี่ย</small><b>${rv.length?avg.toFixed(1):'–'}<i> ★</i></b><small class="bdsub">${rv.length} รีวิว</small></div></div>
+    <p class="bdt">14 วันล่าสุด</p><div class="bdbars" role="img" aria-label="จำนวนหัวที่ตัด 14 วันล่าสุด">${days.map(d=>`<span title="${thaiDate(d.k)} · ${d.n} หัว · ${baht(d.amt)} ฿"><i style="height:${d.n/dMax*100}%"></i><em>${d.n||''}</em><small>${fromKey(d.k).getDate()}</small></span>`).join('')}</div>
+    <p class="bdt">ตัดรายการไหนบ้าง (${lbl})</p>${svl.length?`<ul class="bdsv">${svl.map(([k,v])=>`<li><span>${esc(svc(k).name||k)}</span><i><b style="width:${v.n/svMax*100}%"></b></i><em>${v.n} ครั้ง · ${baht(Math.round(v.amt))} ฿</em></li>`).join('')}</ul>`:'<p class="hint">ยังไม่มีรายการในช่วงนี้</p>'}
+    <p class="bdt">ลูกค้าชมเรื่องอะไร</p>${tgl.length?`<div class="bdtags">${tgl.map(([g,n])=>`<span>${esc(g)} <b>${n}</b></span>`).join('')}</div>`:`<p class="hint">${RVS?'ยังไม่มีคำชม':'กำลังโหลดคะแนน…'}</p>`}
+    ${rv.filter(r=>r.text).length?`<ul class="rvlist bdrv">${rv.filter(r=>r.text).slice(0,5).map(r=>`<li><div>${rvStars(r.stars,'sm')}<small>${thaiDate(r.date)} · ${esc(r.name||'ลูกค้า')}</small></div><p>“${esc(r.text)}”</p></li>`).join('')}</ul>`:''}
+  </${inSheet?'div':'section'}>`}
+function openBarberDash(id){showSheet(`<div id="bdSheet" data-id="${esc(id)}">${bdashHTML(id,true)}</div><div class="actions"><button data-close style="grid-column:1/-1">ปิด</button></div>`)}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-bdp],[data-bdash]');if(!t)return;
+  if(t.dataset.bdash){e.preventDefault();openBarberDash(t.dataset.bdash);return}
+  bdP=t.dataset.bdp;if(document.getElementById('bdSheet'))openBarberDash(t.dataset.bdid);else renderToday()});
 window.__appReady=1;
 </script>
 </body>
